@@ -1,0 +1,30 @@
+#pragma once
+#include "glm/vec2.hpp"
+#include <vector>
+
+class PhysicsObject;
+
+class PhysicsScene {
+public:
+	PhysicsScene();
+	~PhysicsScene();
+
+	void AddActor(PhysicsObject* actorToAdd);
+	void RemoveActor(PhysicsObject* actorToRemove);
+
+	void Update(float frameTime);
+	void Draw();
+
+	void SetGravity(const glm::vec2& gravity) { m_gravity = gravity; }
+	glm::vec2 GetGravity() const { return m_gravity; }
+
+	void SetTimeStep(const float timeStep) { m_timeStep = timeStep; }
+	float GetTimeStep() { return m_timeStep; }
+
+protected:
+	glm::vec2 m_gravity;
+	float m_timeStep;
+	std::vector<PhysicsObject*> m_actors;
+	float m_accumulatedTime;
+};
+
