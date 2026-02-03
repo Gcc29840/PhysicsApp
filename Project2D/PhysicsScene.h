@@ -15,11 +15,16 @@ public:
 	void Update(float frameTime);
 	void Draw();
 
-	void SetGravity(const glm::vec2& gravity) { m_gravity = gravity; }
+	void SetGravity(const glm::vec2& gravity);
 	glm::vec2 GetGravity() const { return m_gravity; }
 
 	void SetTimeStep(const float timeStep) { m_timeStep = timeStep; }
 	float GetTimeStep() { return m_timeStep; }
+
+	static bool CircleToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool CircleToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool PlaneToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool PlaneToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
 
 protected:
 	glm::vec2 m_gravity;

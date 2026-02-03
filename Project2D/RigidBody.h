@@ -16,9 +16,11 @@ public:
 	glm::vec2 GetPosition() { return m_position; }
 	float GetOrientation() { return m_orientation; }
 
+	void Accelerate(glm::vec2 acceleration);
+
 	glm::vec2 GetVelocity() { return m_velocity; }
 	glm::vec2 GetAcceleration() { return m_acceleration; }
-	float GetMass() { m_mass; }
+	float GetMass() { return m_mass; }
 
 protected:
 	glm::vec2 m_position;

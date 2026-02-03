@@ -1,37 +1,51 @@
+#define M_PI 3.14159265359
 #include "Application2D.h"
 #include "Texture.h"
 #include "Font.h"
 #include "Input.h"
 #include "Gizmos.h"
+#include "Circle.h"
+#include "Plane.h"
 #include "glm\ext.hpp"
 
 Application2D::Application2D() {
-
+	m_physicsScene = nullptr;
+	m_2dRenderer = nullptr;
+	m_font = nullptr;
+	m_ball = nullptr;
 }
 
 Application2D::~Application2D() {
-
 }
 
 bool Application2D::startup() {
 
-	m_aspectRatio = (getWindowWidth() / getWindowHeight());
+	m_aspectRatio = 16/9.f;
 
 	aie::Gizmos::create(255U, 255U, 65535U, 65535U);
 	
-	if (!m_2dRenderer) {
+	if (m_2dRenderer == nullptr) {
 		m_2dRenderer = new aie::Renderer2D();
 	}
 
-	if (!m_font) {
+	if (m_font == nullptr) {
 		m_font = new aie::Font("./font/consolas.ttf", 32);
 	}
 
-	if (!m_physicsScene) {
+	if (m_physicsScene == nullptr) {
 		m_physicsScene = new PhysicsScene();
 	}
+	
+	m_physicsScene->SetTimeStep(0.01f);
+	m_physicsScene->SetGravity(glm::vec2(0, -9.8));
+	
+	Plane* ground = new Plane(glm::vec2(0, 1), -50);
 
-	m_physicsScene->Draw();
+	m_physicsScene->AddActor(ground);
+
+	m_ball = new Circle(glm::vec2(-20, 0), glm::vec2(0, 0), glm::vec2(0, 0), 3.0f, 1, glm::vec4(1, 1, 1, 1));
+	m_physicsScene->AddActor(m_ball);
+
 
 	return true;
 }
@@ -61,8 +75,14 @@ void Application2D::update(float deltaTime) {
 	m_physicsScene->Update(deltaTime);
 
 	// exit the application
-	if (input->isKeyDown(aie::INPUT_KEY_ESCAPE))
+	if (input->isKeyDown(aie::INPUT_KEY_ESCAPE)) {
 		quit();
+	}
+
+	if (input->wasKeyReleased(aie::INPUT_KEY_SPACE)) {
+		m_ball->ApplyImpulse(glm::vec2(0,  100));
+	}
+	
 }
 
 void Application2D::draw() {
@@ -73,12 +93,79 @@ void Application2D::draw() {
 	// begin drawing sprites
 	m_2dRenderer->begin();
 
+	m_physicsScene->Draw();
+
 	aie::Gizmos::draw2D(glm::ortho<float>(-100, 100, -100 / m_aspectRatio, 100 / m_aspectRatio, -1.0f, 1.0f));
 
-	m_physicsScene->Draw();
 
 	m_2dRenderer->drawText(m_font, "Press ESC to quit", 0, 0);
 
+
+
 	// done drawing sprites
 	m_2dRenderer->end();
+}
+
+void Application2D::SetUpDemo(glm::vec2 startPos, float incline, float speed, float gravity) {
+
+	float t = 0;
+	float tStep = 0.01f;
+	float radius = 1.f;
+	int segments = 20;
+	glm::vec4 colour = glm::vec4(1, 0, 0, 1);
+
+
+	float eulerX = startPos.x;
+	float eulerY = startPos.y;
+	float eulerVelocityX = cosf(incline * (M_PI / 180.f)) * speed;
+	float eulerVelocityY = sinf(incline * (M_PI / 180.f)) * speed;
+
+	float SIeulerX = startPos.x;
+	float SIeulerY = startPos.y;
+	float SIeulerVelocityX = eulerVelocityX;
+	float SIeulerVelocityY = eulerVelocityY;
+
+	//green
+	glm::vec4 eulerColour = glm::vec4(0, 1, 0, 1);
+
+	//blue
+	glm::vec4 SIeulerColour = glm::vec4(0, 0, 1, 1);
+
+
+	while (t <= 5) {
+		//accurate physics
+
+		float xVelocity = cosf(incline * (M_PI / 180.f)) * speed;
+
+		float initialYVelocity = sinf(incline * (M_PI / 180.f)) * speed;
+
+		float x = startPos.x + xVelocity * t;
+
+		float currentYVelocity = initialYVelocity + (gravity * t);
+
+		float y = startPos.y + initialYVelocity * t + (t / 2 * (currentYVelocity - initialYVelocity));
+
+		aie::Gizmos::add2DCircle(glm::vec2(x, y), radius, segments, colour);
+
+		t += tStep;
+
+
+		//Euler integration
+		
+		eulerX = eulerX + eulerVelocityX * tStep;
+		
+		eulerY = eulerY + eulerVelocityY * tStep;
+		eulerVelocityY = eulerVelocityY + gravity * tStep;
+
+		aie::Gizmos::add2DCircle(glm::vec2(eulerX, eulerY), radius, segments, eulerColour);
+
+		//semi implicit Euler
+
+		SIeulerVelocityY = SIeulerVelocityY + gravity * tStep;
+		 
+		SIeulerX = SIeulerX + SIeulerVelocityX * tStep;
+		SIeulerY = SIeulerY + SIeulerVelocityY * tStep;
+
+		aie::Gizmos::add2DCircle(glm::vec2(SIeulerX, SIeulerY), radius, segments, SIeulerColour);
+	}
 }
