@@ -15,6 +15,7 @@ public:
 
 	glm::vec2 GetNormal() { return m_normal; }
 	float GetDistance() { return m_distanceToOrigin; }
+	
 
 protected:
 	glm::vec2 m_normal;

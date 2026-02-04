@@ -3,6 +3,7 @@
 #include "Circle.h"
 #include "Plane.h"
 #include "glm/glm.hpp"
+#include "glm/ext.hpp"
 #include "RigidBody.h"
 
 typedef bool(*fn)(PhysicsObject*, PhysicsObject*);
@@ -107,10 +108,26 @@ bool PhysicsScene::CircleToCircle(PhysicsObject* firstObject, PhysicsObject* sec
 	Circle* secondCircle = dynamic_cast<Circle*>(secondObject);
 
 	if (firstCircle != nullptr && secondCircle != nullptr) {
-		if ((firstCircle->GetPosition() - secondCircle->GetPosition()).length() < (firstCircle->GetRadius() + secondCircle->GetRadius())) {
+
+		glm::vec2 pos1 = firstCircle->GetPosition();
+		glm::vec2 pos2 = secondCircle->GetPosition();
+
+		glm::vec2 relativeVector = pos2 - pos1;
+
+		float dot = glm::dot(relativeVector, relativeVector);
+
+		float distance = std::sqrtf(dot);
+
+		if (distance < firstCircle->GetRadius() + secondCircle->GetRadius()) {
+
+			glm::vec2 normal = secondCircle->GetPosition() - firstCircle->GetPosition();
+
+			normal = glm::normalize(normal);
+
+			ResolveTwoWayCollision(firstCircle, secondCircle, normal);
+
 			return true;
 		}
-		return false;
 	}
 
 	return false;
@@ -130,10 +147,12 @@ bool PhysicsScene::CircleToPlane(PhysicsObject* firstObject, PhysicsObject* seco
 		float velocityOutOfPlane = glm::dot(circle->GetVelocity(), plane->GetNormal());
 
 		if (intersection > 0 && velocityOutOfPlane < 0) {
-			circle->ApplyImpulse(-circle->GetVelocity() * circle->GetMass());
+
+			//circle->ApplyImpulse(-circle->GetVelocity() * circle->GetMass());
+			ResolveOneWayCollision(plane, circle, normal);
+
 			return true;
 		}
-		return false;
 	}
 	return false;
 }
@@ -151,10 +170,12 @@ bool PhysicsScene::PlaneToCircle(PhysicsObject* firstObject, PhysicsObject* seco
 		float velocityOutOfPlane = glm::dot(circle->GetVelocity(), plane->GetNormal());
 
 		if (intersection > 0 && velocityOutOfPlane < 0) {
-			circle->ApplyImpulse(-circle->GetVelocity() * circle->GetMass());
+
+			//circle->ApplyImpulse(-circle->GetVelocity() * circle->GetMass());
+			ResolveOneWayCollision(plane, circle, normal);
+
 			return true;
 		}
-		return false;
 	}
 	return false;
 }
@@ -162,4 +183,38 @@ bool PhysicsScene::PlaneToCircle(PhysicsObject* firstObject, PhysicsObject* seco
 bool PhysicsScene::PlaneToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject) {
 	return false;
 }
+
+void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal) {
+
+	glm::vec2 relativeVelocity = secondObject->GetVelocity() - firstObject->GetVelocity();
+
+	if (glm::dot(collisionNormal, relativeVelocity) >= 0) {
+		return;
+	}
+
+	float elasticity = 1;
+
+	float j = glm::dot(-(1 + elasticity) * (relativeVelocity), collisionNormal) / ((1 / firstObject->GetMass()) + (1 / secondObject->GetMass()));
+
+	glm::vec2 impulse = collisionNormal * j;
+
+	firstObject->ApplyImpulseToActor(secondObject, impulse);
+}
+
+void PhysicsScene::ResolveOneWayCollision(PhysicsObject* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal) {
+
+	if (glm::dot(collisionNormal, dynamicObject->GetVelocity()) >= 0) {
+		return;
+	}
+
+	float elasticity = 1;
+
+	float j = glm::dot(-(1 + elasticity) * (dynamicObject->GetVelocity()), collisionNormal) / (1 / dynamicObject->GetMass());
+
+	glm::vec2 impulse = collisionNormal * j;
+
+	dynamicObject->ApplyImpulse(impulse);
+}
+
+
 

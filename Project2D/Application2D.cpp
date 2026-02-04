@@ -43,9 +43,38 @@ bool Application2D::startup() {
 
 	m_physicsScene->AddActor(ground);
 
-	m_ball = new Circle(glm::vec2(-20, 0), glm::vec2(0, 0), glm::vec2(0, 0), 3.0f, 1, glm::vec4(1, 1, 1, 1));
+
+	Plane* roof = new Plane(glm::vec2(0, -1), -50);
+
+	m_physicsScene->AddActor(roof);
+
+
+	Plane* leftWall = new Plane(glm::vec2(1, 0), -50);
+
+	m_physicsScene->AddActor(leftWall);
+
+
+	Plane* rightWall = new Plane(glm::vec2(-1, 0), -50);
+
+	m_physicsScene->AddActor(rightWall);
+
+
+	m_ball = new Circle(glm::vec2(-20, 0), glm::vec2(20, 0), glm::vec2(0, 0), 3.0f, 1, glm::vec4(1, 1, 1, 1));
 	m_physicsScene->AddActor(m_ball);
 
+
+	Circle* ball2 = new Circle(glm::vec2(20, 0), glm::vec2(-20, 0), glm::vec2(0, 0), 3.0f, 1, glm::vec4(1, 0, 1, 1));
+
+	m_physicsScene->AddActor(ball2);
+
+
+	//Circle* ball3 = new Circle(glm::vec2(-20, -20), glm::vec2(20, 0), glm::vec2(0, 0), 3.0f, 1, glm::vec4(1, 1, 0, 1));
+	//m_physicsScene->AddActor(ball3);
+
+
+	//Circle* ball4 = new Circle(glm::vec2(20, 20), glm::vec2(-20, 0), glm::vec2(0, 0), 3.0f, 1, glm::vec4(0, 1, 1, 1));
+
+	//m_physicsScene->AddActor(ball4);
 
 	return true;
 }

@@ -30,4 +30,6 @@ void Plane::Draw() {
 }
 
 void Plane::ResetPosition() {
+
 }
+

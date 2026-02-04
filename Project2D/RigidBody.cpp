@@ -29,3 +29,5 @@ void RigidBody::ApplyImpulseToActor(RigidBody* otherActor, glm::vec2 impulse) {
 void RigidBody::Accelerate(glm::vec2 acceleration) {
 	m_acceleration += acceleration;
 }
+
+

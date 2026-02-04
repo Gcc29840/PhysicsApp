@@ -3,6 +3,7 @@
 #include <vector>
 
 class PhysicsObject;
+class RigidBody;
 
 class PhysicsScene {
 public:
@@ -25,6 +26,9 @@ public:
 	static bool CircleToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool PlaneToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool PlaneToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
+
+	static void ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal);
+	static void ResolveOneWayCollision(PhysicsObject* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal);
 
 protected:
 	glm::vec2 m_gravity;
