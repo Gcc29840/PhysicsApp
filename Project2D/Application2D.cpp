@@ -7,6 +7,7 @@
 #include "Circle.h"
 #include "Plane.h"
 #include "glm\ext.hpp"
+#include <iostream>
 
 Application2D::Application2D() {
 	m_physicsScene = nullptr;
@@ -39,7 +40,7 @@ bool Application2D::startup() {
 	m_physicsScene->SetTimeStep(0.01f);
 	m_physicsScene->SetGravity(glm::vec2(0, -9.8));
 	
-	Plane* ground = new Plane(glm::vec2(0, 1), -50);
+	/*Plane* ground = new Plane(glm::vec2(0, 1), -50);
 
 	m_physicsScene->AddActor(ground);
 
@@ -65,16 +66,10 @@ bool Application2D::startup() {
 
 	Circle* ball2 = new Circle(glm::vec2(20, 0), glm::vec2(-20, 0), glm::vec2(0, 0), 3.0f, 1, glm::vec4(1, 0, 1, 1));
 
-	m_physicsScene->AddActor(ball2);
+	m_physicsScene->AddActor(ball2);*/
 
+	SetUpDemo(glm::vec2(-20, 0), 20, 20, -9.8);
 
-	//Circle* ball3 = new Circle(glm::vec2(-20, -20), glm::vec2(20, 0), glm::vec2(0, 0), 3.0f, 1, glm::vec4(1, 1, 0, 1));
-	//m_physicsScene->AddActor(ball3);
-
-
-	//Circle* ball4 = new Circle(glm::vec2(20, 20), glm::vec2(-20, 0), glm::vec2(0, 0), 3.0f, 1, glm::vec4(0, 1, 1, 1));
-
-	//m_physicsScene->AddActor(ball4);
 
 	return true;
 }
@@ -99,7 +94,7 @@ void Application2D::update(float deltaTime) {
 	// input example
 	aie::Input* input = aie::Input::getInstance();
 
-	aie::Gizmos::clear();
+	//aie::Gizmos::clear();
 
 	m_physicsScene->Update(deltaTime);
 
@@ -126,10 +121,7 @@ void Application2D::draw() {
 
 	aie::Gizmos::draw2D(glm::ortho<float>(-100, 100, -100 / m_aspectRatio, 100 / m_aspectRatio, -1.0f, 1.0f));
 
-
 	m_2dRenderer->drawText(m_font, "Press ESC to quit", 0, 0);
-
-
 
 	// done drawing sprites
 	m_2dRenderer->end();
@@ -138,7 +130,7 @@ void Application2D::draw() {
 void Application2D::SetUpDemo(glm::vec2 startPos, float incline, float speed, float gravity) {
 
 	float t = 0;
-	float tStep = 0.01f;
+	float tStep = 0.5f;
 	float radius = 1.f;
 	int segments = 20;
 	glm::vec4 colour = glm::vec4(1, 0, 0, 1);
@@ -154,14 +146,27 @@ void Application2D::SetUpDemo(glm::vec2 startPos, float incline, float speed, fl
 	float SIeulerVelocityX = eulerVelocityX;
 	float SIeulerVelocityY = eulerVelocityY;
 
+	float RKX = startPos.x;
+	float RKY = startPos.y;
+	float RKVelocityX = cosf(incline * (M_PI / 180.f)) * speed;
+	float RKVelocityY = sinf(incline * (M_PI / 180.f)) * speed;
+	float RKDeltaV = 0;
+
+	std::cout << RKVelocityY << std::endl << std::endl;
+
+
 	//green
 	glm::vec4 eulerColour = glm::vec4(0, 1, 0, 1);
 
 	//blue
 	glm::vec4 SIeulerColour = glm::vec4(0, 0, 1, 1);
 
+	//purple
+	glm::vec4 RKColour = glm::vec4(1, 0, 1, 1);
+
 
 	while (t <= 5) {
+		 
 		//accurate physics
 
 		float xVelocity = cosf(incline * (M_PI / 180.f)) * speed;
@@ -176,7 +181,6 @@ void Application2D::SetUpDemo(glm::vec2 startPos, float incline, float speed, fl
 
 		aie::Gizmos::add2DCircle(glm::vec2(x, y), radius, segments, colour);
 
-		t += tStep;
 
 
 		//Euler integration
@@ -196,5 +200,24 @@ void Application2D::SetUpDemo(glm::vec2 startPos, float incline, float speed, fl
 		SIeulerY = SIeulerY + SIeulerVelocityY * tStep;
 
 		aie::Gizmos::add2DCircle(glm::vec2(SIeulerX, SIeulerY), radius, segments, SIeulerColour);
+
+		//Runge-Kutta order 4
+
+		float a = RKVelocityY * tStep;
+
+		float b = (a * (tStep / 2) + RKVelocityY) + (gravity * (tStep / 2));
+
+		float c = (b * (tStep / 2) + RKVelocityY) + (gravity * (tStep / 2));
+
+		float d = (c * (tStep / 2) + RKVelocityY) + (gravity * tStep);
+
+		RKY = RKY + (tStep / 6) * (a + (2 * b) + (2 * c) + d);
+		RKX = RKX + RKVelocityX * tStep;
+
+		RKVelocityY = RKVelocityY + gravity * tStep;
+
+		aie::Gizmos::add2DCircle(glm::vec2(RKX, RKY), radius, segments, RKColour);
+
+		t += tStep;
 	}
 }
