@@ -31,5 +31,8 @@ protected:
 
 	float m_aspectRatio;
 
-	Circle* m_ball;
+	Circle* m_firstBall;
+	Circle* m_secondBall;
+
+
 };

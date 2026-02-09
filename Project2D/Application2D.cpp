@@ -13,7 +13,8 @@ Application2D::Application2D() {
 	m_physicsScene = nullptr;
 	m_2dRenderer = nullptr;
 	m_font = nullptr;
-	m_ball = nullptr;
+	m_firstBall = nullptr;
+	m_secondBall = nullptr;
 }
 
 Application2D::~Application2D() {
@@ -40,7 +41,7 @@ bool Application2D::startup() {
 	m_physicsScene->SetTimeStep(0.01f);
 	m_physicsScene->SetGravity(glm::vec2(0, -9.8));
 	
-	/*Plane* ground = new Plane(glm::vec2(0, 1), -50);
+	Plane* ground = new Plane(glm::vec2(0, 1), -50);
 
 	m_physicsScene->AddActor(ground);
 
@@ -60,15 +61,15 @@ bool Application2D::startup() {
 	m_physicsScene->AddActor(rightWall);
 
 
-	m_ball = new Circle(glm::vec2(-20, 0), glm::vec2(20, 0), glm::vec2(0, 0), 3.0f, 1, glm::vec4(1, 1, 1, 1));
-	m_physicsScene->AddActor(m_ball);
+	m_firstBall = new Circle(glm::vec2(-30, 0), glm::vec2(40, 0), glm::vec2(0, 0), 3.0f, 2, glm::vec4(1, 1, 1, 1));
+	m_physicsScene->AddActor(m_firstBall);
 
 
-	Circle* ball2 = new Circle(glm::vec2(20, 0), glm::vec2(-20, 0), glm::vec2(0, 0), 3.0f, 1, glm::vec4(1, 0, 1, 1));
+	m_secondBall = new Circle(glm::vec2(20, 0), glm::vec2(-20, 0), glm::vec2(0, 0), 3.0f, 2, glm::vec4(1, 0, 1, 1));
 
-	m_physicsScene->AddActor(ball2);*/
+	m_physicsScene->AddActor(m_secondBall);
 
-	SetUpDemo(glm::vec2(-20, 0), 20, 20, -9.8);
+	/*SetUpDemo(glm::vec2(-20, 0), 20, 20, -9.8);*/
 
 
 	return true;
@@ -94,9 +95,11 @@ void Application2D::update(float deltaTime) {
 	// input example
 	aie::Input* input = aie::Input::getInstance();
 
-	//aie::Gizmos::clear();
+	aie::Gizmos::clear();
 
 	m_physicsScene->Update(deltaTime);
+	
+	std::cout << "energy: " << m_physicsScene->GetTotalEnergy() << std::endl;
 
 	// exit the application
 	if (input->isKeyDown(aie::INPUT_KEY_ESCAPE)) {
@@ -104,7 +107,7 @@ void Application2D::update(float deltaTime) {
 	}
 
 	if (input->wasKeyReleased(aie::INPUT_KEY_SPACE)) {
-		m_ball->ApplyImpulse(glm::vec2(0,  100));
+		//m_firstBall->ApplyImpulse(glm::vec2(0,  100));
 	}
 	
 }
@@ -167,6 +170,7 @@ void Application2D::SetUpDemo(glm::vec2 startPos, float incline, float speed, fl
 
 	while (t <= 5) {
 		 
+		t += tStep;
 		//accurate physics
 
 		float xVelocity = cosf(incline * (M_PI / 180.f)) * speed;
@@ -203,21 +207,20 @@ void Application2D::SetUpDemo(glm::vec2 startPos, float incline, float speed, fl
 
 		//Runge-Kutta order 4
 
-		float a = RKVelocityY * tStep;
+		float a = RKVelocityY;
 
-		float b = (a * (tStep / 2) + RKVelocityY) + (gravity * (tStep / 2));
-
-		float c = (b * (tStep / 2) + RKVelocityY) + (gravity * (tStep / 2));
-
-		float d = (c * (tStep / 2) + RKVelocityY) + (gravity * tStep);
+		float b = RKVelocityY + (gravity * (tStep / 2));
+		
+		float c = RKVelocityY + (gravity * (tStep / 2));
+		
+		float d = RKVelocityY + (gravity * tStep);
 
 		RKY = RKY + (tStep / 6) * (a + (2 * b) + (2 * c) + d);
 		RKX = RKX + RKVelocityX * tStep;
 
-		RKVelocityY = RKVelocityY + gravity * tStep;
+		RKVelocityY = RKVelocityY + (gravity * tStep);
 
 		aie::Gizmos::add2DCircle(glm::vec2(RKX, RKY), radius, segments, RKColour);
 
-		t += tStep;
 	}
 }

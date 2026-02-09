@@ -10,23 +10,39 @@ public:
 
 	virtual void FixedUpdate(float timeStep) override;
 
-	void ApplyImpulse(glm::vec2 impulse);
-	void ApplyImpulseToActor(RigidBody* otherActor, glm::vec2 impulse);
+	void ApplyImpulse(glm::vec2 impulse, glm::vec2 position);
+	void ApplyImpulseToActor(RigidBody* otherActor, glm::vec2 impulse, glm::vec2 position);
 
 	glm::vec2 GetPosition() { return m_position; }
 	float GetOrientation() { return m_orientation; }
 
+	void SetGravity(glm::vec2 gravity);
+
 	void Accelerate(glm::vec2 acceleration);
 
 	glm::vec2 GetVelocity() { return m_velocity; }
+	float GetAngularVelocity() { return m_angularVelocity; }
 	glm::vec2 GetAcceleration() { return m_acceleration; }
 	float GetMass() { return m_mass; }
+
+	float GetEffectiveMass(float radius);
+
+	virtual float GetMomentOfInertia() = 0;
+	virtual glm::vec2 GetMassCentre() { return m_position; }
+
+	float GetKineticEnergy();
+	float GetPotentialEnergy();
+	float GetEnergy();
 
 protected:
 	glm::vec2 m_position;
 	float m_orientation;
 
+	glm::vec2 m_gravity;
+
 	glm::vec2 m_velocity;
+	float m_angularVelocity;
+
 	glm::vec2 m_acceleration;
 	float m_mass;
 };

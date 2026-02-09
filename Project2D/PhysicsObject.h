@@ -8,8 +8,15 @@ public:
 		//BOX,
 		SHAPE_COUNT
 	};
+
+	enum PhysicsPreset {
+		STATIC,
+		DYNAMIC,
+		PRESET_COUNT
+	};
+
 protected:
-	PhysicsObject(ShapeType shapeID) { m_shapeID = shapeID; }
+	PhysicsObject(ShapeType shapeID, PhysicsPreset physicsPreset);
 
 public:
 	virtual void FixedUpdate(float timeStep) = 0;
@@ -17,8 +24,10 @@ public:
 	virtual void ResetPosition();
 
 	ShapeType GetShape() { return m_shapeID; }
+	PhysicsPreset GetPhysicsPreset() { return m_physicsPreset; }
 
 protected:
 	ShapeType m_shapeID;
+	PhysicsPreset m_physicsPreset;
 };
 

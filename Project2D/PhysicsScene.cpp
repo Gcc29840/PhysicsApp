@@ -3,8 +3,8 @@
 #include "Circle.h"
 #include "Plane.h"
 #include "glm/glm.hpp"
-#include "glm/ext.hpp"
 #include "RigidBody.h"
+#include <iostream>
 
 typedef bool(*fn)(PhysicsObject*, PhysicsObject*);
 
@@ -40,7 +40,7 @@ void PhysicsScene::AddActor(PhysicsObject* actorToAdd) {
 			RigidBody* dynamicObject = dynamic_cast<RigidBody*>(actorToAdd);
 
 			if (dynamicObject != nullptr) {
-				dynamicObject->Accelerate(m_gravity);
+				dynamicObject->SetGravity(m_gravity);
 			}
 		}
 	}
@@ -103,6 +103,21 @@ void PhysicsScene::SetGravity(const glm::vec2& gravity) {
 	}
 }
 
+float PhysicsScene::GetTotalEnergy() {
+
+	float totalEnergy = 0.f;
+
+	for (int i = 0; i < m_actors.size(); i++) {
+		if (m_actors[i]->GetPhysicsPreset() == PhysicsObject::DYNAMIC) {
+			RigidBody* dynamicObject = dynamic_cast<RigidBody*>(m_actors[i]);
+
+			totalEnergy += dynamicObject->GetEnergy();
+		}
+	}
+
+	return totalEnergy;
+}
+
 bool PhysicsScene::CircleToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject){
 	Circle* firstCircle = dynamic_cast<Circle*>(firstObject);
 	Circle* secondCircle = dynamic_cast<Circle*>(secondObject);
@@ -122,10 +137,15 @@ bool PhysicsScene::CircleToCircle(PhysicsObject* firstObject, PhysicsObject* sec
 
 			glm::vec2 normal = secondCircle->GetPosition() - firstCircle->GetPosition();
 
-			normal = glm::normalize(normal);
+			float magnitude = glm::dot(normal, normal);
 
-			ResolveTwoWayCollision(firstCircle, secondCircle, normal);
+			if (magnitude != 0) {
+				normal = glm::normalize(normal);
 
+				glm::vec2 collisionWorldLocation = firstCircle->GetPosition() + normal * firstCircle->GetRadius();
+
+				ResolveTwoWayCollision(firstCircle, secondCircle, normal, collisionWorldLocation);
+			}
 			return true;
 		}
 	}
@@ -148,8 +168,8 @@ bool PhysicsScene::CircleToPlane(PhysicsObject* firstObject, PhysicsObject* seco
 
 		if (intersection > 0 && velocityOutOfPlane < 0) {
 
-			//circle->ApplyImpulse(-circle->GetVelocity() * circle->GetMass());
-			ResolveOneWayCollision(plane, circle, normal);
+			glm::vec2 collisionPos = circle->GetPosition() + (normal * -circle->GetRadius());
+			ResolveOneWayCollision(plane, circle, normal, collisionPos);
 
 			return true;
 		}
@@ -171,8 +191,9 @@ bool PhysicsScene::PlaneToCircle(PhysicsObject* firstObject, PhysicsObject* seco
 
 		if (intersection > 0 && velocityOutOfPlane < 0) {
 
-			//circle->ApplyImpulse(-circle->GetVelocity() * circle->GetMass());
-			ResolveOneWayCollision(plane, circle, normal);
+			glm::vec2 collisionPos = circle->GetPosition() + (normal * -circle->GetRadius());
+
+			ResolveOneWayCollision(plane, circle, normal, collisionPos);
 
 			return true;
 		}
@@ -184,7 +205,7 @@ bool PhysicsScene::PlaneToPlane(PhysicsObject* firstObject, PhysicsObject* secon
 	return false;
 }
 
-void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal) {
+void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal, glm::vec2 collisionLocation) {
 
 	glm::vec2 relativeVelocity = secondObject->GetVelocity() - firstObject->GetVelocity();
 
@@ -192,16 +213,30 @@ void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* sec
 		return;
 	}
 
-	float elasticity = 1;
+	//vector perpendicular to normal
+	glm::vec2 perp(collisionNormal.y, -collisionNormal.x);
 
-	float j = glm::dot(-(1 + elasticity) * (relativeVelocity), collisionNormal) / ((1 / firstObject->GetMass()) + (1 / secondObject->GetMass()));
 
-	glm::vec2 impulse = collisionNormal * j;
+	float r1 = glm::dot(collisionLocation - firstObject->GetPosition(), -perp);
+	float r2 = glm::dot(collisionLocation - secondObject->GetPosition(), perp);
 
-	firstObject->ApplyImpulseToActor(secondObject, impulse);
+	float v1 = glm::dot(firstObject->GetVelocity(), collisionNormal) - r1 * firstObject->GetAngularVelocity();
+	float v2 = glm::dot(secondObject->GetVelocity(), collisionNormal) - r2 * secondObject->GetAngularVelocity();
+
+	
+
+	if (v1 > v2) {
+		float elasticity = 1;
+
+		float j = glm::dot(-(1 + elasticity) * (relativeVelocity), collisionNormal) / ((1 / firstObject->GetEffectiveMass(r1)) + (1 / secondObject->GetEffectiveMass(r2)));
+
+		glm::vec2 impulse = collisionNormal * j;
+
+		firstObject->ApplyImpulseToActor(secondObject, impulse, collisionLocation);
+	}
 }
 
-void PhysicsScene::ResolveOneWayCollision(PhysicsObject* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal) {
+void PhysicsScene::ResolveOneWayCollision(PhysicsObject* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal, glm::vec2 collisionLocation) {
 
 	if (glm::dot(collisionNormal, dynamicObject->GetVelocity()) >= 0) {
 		return;
@@ -213,7 +248,7 @@ void PhysicsScene::ResolveOneWayCollision(PhysicsObject* staticObject, RigidBody
 
 	glm::vec2 impulse = collisionNormal * j;
 
-	dynamicObject->ApplyImpulse(impulse);
+	dynamicObject->ApplyImpulse(impulse, (collisionLocation - dynamicObject->GetPosition()));
 }
 
 

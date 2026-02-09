@@ -19,6 +19,8 @@ public:
 	void SetGravity(const glm::vec2& gravity);
 	glm::vec2 GetGravity() const { return m_gravity; }
 
+	float GetTotalEnergy();
+
 	void SetTimeStep(const float timeStep) { m_timeStep = timeStep; }
 	float GetTimeStep() { return m_timeStep; }
 
@@ -27,8 +29,8 @@ public:
 	static bool PlaneToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool PlaneToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
 
-	static void ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal);
-	static void ResolveOneWayCollision(PhysicsObject* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal);
+	static void ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal, glm::vec2 collisionLocation);
+	static void ResolveOneWayCollision(PhysicsObject* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal, glm::vec2 collisionLocation);
 
 protected:
 	glm::vec2 m_gravity;

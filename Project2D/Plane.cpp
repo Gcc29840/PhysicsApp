@@ -1,7 +1,7 @@
 #include "Plane.h"
 #include "Gizmos.h"
 
-Plane::Plane(glm::vec2 normal, float distance) : PhysicsObject(PLANE) {
+Plane::Plane(glm::vec2 normal, float distance) : PhysicsObject(PLANE, STATIC) {
 	m_normal = normal;
 	m_distanceToOrigin = distance;
 	m_colour = glm::vec4(1, 1, 1, 1);
