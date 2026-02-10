@@ -6,6 +6,7 @@
 #include "Gizmos.h"
 #include "Circle.h"
 #include "Plane.h"
+#include "Box.h"
 #include "glm\ext.hpp"
 #include <iostream>
 
@@ -38,7 +39,7 @@ bool Application2D::startup() {
 		m_physicsScene = new PhysicsScene();
 	}
 	
-	m_physicsScene->SetTimeStep(0.01f);
+	m_physicsScene->SetTimeStep(0.001f);
 	m_physicsScene->SetGravity(glm::vec2(0, -9.8));
 	
 	Plane* ground = new Plane(glm::vec2(0, 1), -50);
@@ -61,13 +62,21 @@ bool Application2D::startup() {
 	m_physicsScene->AddActor(rightWall);
 
 
-	m_firstBall = new Circle(glm::vec2(-30, 0), glm::vec2(40, 0), glm::vec2(0, 0), 3.0f, 2, glm::vec4(1, 1, 1, 1));
+	m_firstBall = new Circle(glm::vec2(-30, 1), glm::vec2(40, 0), glm::vec2(0, 0), 3.0f, 2, glm::vec4(1, 1, 1, 1));
 	m_physicsScene->AddActor(m_firstBall);
 
 
 	m_secondBall = new Circle(glm::vec2(20, 0), glm::vec2(-20, 0), glm::vec2(0, 0), 3.0f, 2, glm::vec4(1, 0, 1, 1));
 
 	m_physicsScene->AddActor(m_secondBall);
+
+	Box* box1 = new Box(glm::vec2(20, -20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(2, 3), 3.0f, glm::vec4(1, 0, 1, 1));
+
+	m_physicsScene->AddActor(box1);
+
+	Box* box2 = new Box(glm::vec2(-40, 20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(4, 5), 3.0f, glm::vec4(1, 0, 1, 1));
+
+	m_physicsScene->AddActor(box2);
 
 	/*SetUpDemo(glm::vec2(-20, 0), 20, 20, -9.8);*/
 
@@ -99,7 +108,7 @@ void Application2D::update(float deltaTime) {
 
 	m_physicsScene->Update(deltaTime);
 	
-	std::cout << "energy: " << m_physicsScene->GetTotalEnergy() << std::endl;
+	std::cout << m_physicsScene->GetTotalEnergy() << std::endl;
 
 	// exit the application
 	if (input->isKeyDown(aie::INPUT_KEY_ESCAPE)) {

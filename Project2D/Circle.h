@@ -11,7 +11,7 @@ public:
 	float GetRadius() { return m_radius; };
 	glm::vec4 GetColour() { return m_colour; }
 
-	virtual float GetMomentOfInertia() override;
+	virtual float GetMomentOfInertia() const override;
 
 protected:
 	float m_radius;

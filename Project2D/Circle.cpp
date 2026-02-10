@@ -19,6 +19,6 @@ void Circle::Draw() {
 	aie::Gizmos::add2DLine(m_position, m_position + end, glm::vec4(0, 1, 0, 1));
 }
 
-float Circle::GetMomentOfInertia() {
-	return (m_mass * (m_radius * m_radius)) / 2;
+float Circle::GetMomentOfInertia() const {
+	return (m_mass * (m_radius * m_radius)) / 2.f;
 }

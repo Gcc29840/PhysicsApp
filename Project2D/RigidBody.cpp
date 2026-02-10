@@ -17,27 +17,37 @@ RigidBody::~RigidBody() {
 
 void RigidBody::FixedUpdate(float timeStep) {
 
-	m_position += m_velocity * timeStep;
+	float ya = m_velocity.y;
+	float yb = m_velocity.y + (m_acceleration.y * (timeStep / 2));
+	float yc = m_velocity.y + (m_acceleration.y * (timeStep / 2));
+	float yd = m_velocity.y + (m_acceleration.y * timeStep);
+
+	float xa = m_velocity.x;
+	float xb = m_velocity.x + (m_acceleration.x * (timeStep / 2));
+	float xc = m_velocity.x + (m_acceleration.x * (timeStep / 2));
+	float xd = m_velocity.x + (m_acceleration.x * timeStep);
+
+	m_position.y = m_position.y + (timeStep / 6) * (ya + (2 * yb) + (2 * yc) + yd);
+	m_position.x = m_position.x + (timeStep / 6) * (xa + (2 * xb) + (2 * xc) + xd);
+
 	m_velocity += m_acceleration * timeStep;
 
 	m_orientation += m_angularVelocity * timeStep;
 }
 
-void RigidBody::ApplyImpulse(glm::vec2 impulse, glm::vec2 position) {
+void RigidBody::ApplyImpulse(glm::vec2 impulse, glm::vec2 radialVector, glm::vec2 perp) {
 
-	float radius = glm::dot(position, position);
-
-	m_velocity += (impulse / GetEffectiveMass(radius));
-	m_angularVelocity += (impulse.y * position.x - impulse.x * position.y) / GetMomentOfInertia();
+	m_velocity += (impulse / m_mass);
+	m_angularVelocity += (impulse.y * radialVector.x - impulse.x * radialVector.y) / GetMomentOfInertia();
 }
 
-void RigidBody::ApplyImpulseToActor(RigidBody* otherActor, glm::vec2 impulse, glm::vec2 worldPosition) {
+void RigidBody::ApplyImpulseToActor(RigidBody* otherActor, glm::vec2 impulse, glm::vec2 worldPos, glm::vec2 perp) {
 
-	glm::vec2 relativePos = worldPosition - m_position;
-	glm::vec2 otherRelativePos = worldPosition - otherActor->GetPosition();
+	glm::vec2 selfRelPos = worldPos - m_position;
+	glm::vec2 otherRelPos = worldPos - otherActor->m_position;
 
-	otherActor->ApplyImpulse(impulse, otherRelativePos);
-	ApplyImpulse(-impulse, relativePos);
+	otherActor->ApplyImpulse(impulse, otherRelPos, perp);
+	ApplyImpulse(-impulse, selfRelPos, perp);
 }
 
 void RigidBody::SetGravity(glm::vec2 gravity) {
@@ -55,13 +65,18 @@ void RigidBody::Accelerate(glm::vec2 acceleration) {
 	m_acceleration += acceleration;
 }
 
-float RigidBody::GetEffectiveMass(float radius) {
-	return 1 / (1 / (m_mass) + (radius * radius) / GetMomentOfInertia());
+float RigidBody::GetEffectiveMass(float radius) const {
+	return 1 / (1 / m_mass + (radius * radius) / GetMomentOfInertia());
 }
 
 float RigidBody::GetKineticEnergy() {
 
-	return (m_mass * (glm::dot(m_velocity, m_velocity))) / 2.f;
+
+	float linearKinematicEnergy = (m_mass * (glm::dot(m_velocity, m_velocity))) / 2.f;
+	float rotationalKinematicEnergy = (GetMomentOfInertia() * (m_angularVelocity * m_angularVelocity)) / 2.f;
+
+
+	return linearKinematicEnergy + rotationalKinematicEnergy;
 }
 
 float RigidBody::GetPotentialEnergy() {

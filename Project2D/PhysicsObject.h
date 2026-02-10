@@ -5,7 +5,7 @@ public:
 	enum ShapeType {
 		CIRCLE,
 		PLANE,
-		//BOX,
+		BOX,
 		SHAPE_COUNT
 	};
 

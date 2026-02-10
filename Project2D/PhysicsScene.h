@@ -26,8 +26,13 @@ public:
 
 	static bool CircleToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool CircleToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool CircleToBox(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool PlaneToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool PlaneToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool PlaneToBox(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool BoxToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool BoxToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool BoxToBox(PhysicsObject* firstObject, PhysicsObject* secondObject);
 
 	static void ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal, glm::vec2 collisionLocation);
 	static void ResolveOneWayCollision(PhysicsObject* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal, glm::vec2 collisionLocation);
