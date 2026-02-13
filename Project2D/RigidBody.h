@@ -4,7 +4,7 @@
 
 class RigidBody : public PhysicsObject {
 public:
-	RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity);
+	RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity, float staticFriction, float dynamciFriction);
 
 	~RigidBody();
 
@@ -29,6 +29,8 @@ public:
 	float GetLinearDrag() { return m_linearDrag; }
 	float GetAngularDrag() { return m_angularDrag; }
 	float GetElasticity() { return m_elasticity; }
+	float GetStaticFriction() { return m_staticFriction; }
+	float GetDynamicFriction() { return m_dynamicFriction; }
 
 	//voi
 
@@ -59,6 +61,9 @@ protected:
 
 	float m_minLinearThreshold;
 	float m_minAngularThreshold;
+
+	float m_staticFriction;
+	float m_dynamicFriction;
 
 	float m_elasticity;
 };

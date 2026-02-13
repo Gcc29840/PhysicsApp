@@ -3,11 +3,14 @@
 #include "Gizmos.h"
 #include "glm/ext.hpp"
 
-Box::Box(glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, glm::vec2 extents, float mass, float elasticity, glm::vec4 colour) : RigidBody(BOX, position, velocity, acceleration, orientation, mass, elasticity) {
+Box::Box(glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, glm::vec2 extents, float mass, float elasticity, float staticFriction, float dynamicFriction, glm::vec4 colour) : RigidBody(BOX, position, velocity, acceleration, orientation, mass, elasticity, staticFriction, dynamicFriction) {
 	m_colour = colour;
 	m_extents = extents;
 
 	GenerateLocalAxes();
+}
+
+Box::~Box() {
 }
 
 void Box::FixedUpdate(float timestep) {

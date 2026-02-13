@@ -3,7 +3,8 @@
 #include "glm/vec4.hpp"
 class Box : public RigidBody {
 public:
-	Box(glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, glm::vec2 extents, float mass, float elasticity, glm::vec4 colour);
+	Box(glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, glm::vec2 extents, float mass, float elasticity, float staticFriction, float dynamciFriction, glm::vec4 colour);
+
 	~Box();
 	
 	virtual void FixedUpdate(float timestep) override;

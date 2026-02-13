@@ -63,11 +63,11 @@ bool Application2D::startup() {
 	m_physicsScene->AddActor(rightWall);
 
 
-	m_firstBall = new Circle(glm::vec2(-30, 1), glm::vec2(40, 0), glm::vec2(0, 0), 3.0f, 0.8, 2, glm::vec4(1, 1, 1, 1));
+	m_firstBall = new Circle(glm::vec2(-30, 1), glm::vec2(40, 0), glm::vec2(0, 0), 3.0f, 0.8, 0.6, 0.3, 2, glm::vec4(1, 1, 1, 1));
 	m_physicsScene->AddActor(m_firstBall);
 
 
-	m_secondBall = new Circle(glm::vec2(20, 0), glm::vec2(-20, 0), glm::vec2(0, 0), 3.0f, 0.8, 2, glm::vec4(1, 0, 1, 1));
+	m_secondBall = new Circle(glm::vec2(20, 0), glm::vec2(-20, 0), glm::vec2(0, 0), 3.0f, 0.8, 0.6, 0.3, 2, glm::vec4(1, 0, 1, 1));
 
 	m_physicsScene->AddActor(m_secondBall);
 
@@ -75,9 +75,9 @@ bool Application2D::startup() {
 	//
 	//m_physicsScene->AddActor(box1);
 
-	Box* box2 = new Box(glm::vec2(-40, 20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(4, 5), 3.0f, 0.5, glm::vec4(1, 0, 1, 1));
+	/*Box* box2 = new Box(glm::vec2(-40, 20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(4, 5), 3.0f, 0.5, glm::vec4(1, 0, 1, 1));
 
-	m_physicsScene->AddActor(box2);
+	m_physicsScene->AddActor(box2);*/
 
 	/*SetUpDemo(glm::vec2(-20, 0), 20, 20, -9.8);*/
 

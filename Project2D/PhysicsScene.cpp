@@ -179,12 +179,12 @@ bool PhysicsScene::CircleToPlane(PhysicsObject* firstObject, PhysicsObject* seco
 	Plane* plane = dynamic_cast<Plane*>(secondObject);
 
 	if (circle != nullptr && plane != nullptr) {
-		glm::vec2 normal = plane->GetNormal();
+		glm::vec2 normal = plane->GetNormal(circle->GetVelocity());
 
-		float circleToPlane = glm::dot(circle->GetPosition(), plane->GetNormal()) - plane->GetDistance();
+		float circleToPlane = glm::dot(circle->GetPosition(), plane->GetNormal(circle->GetVelocity())) - plane->GetDistance();
 
 		float intersection = circle->GetRadius() - circleToPlane;
-		float velocityOutOfPlane = glm::dot(circle->GetVelocity(), plane->GetNormal());
+		float velocityOutOfPlane = glm::dot(circle->GetVelocity(), plane->GetNormal(circle->GetVelocity()));
 
 		if (intersection > 0 && velocityOutOfPlane < 0) {
 
@@ -242,12 +242,12 @@ bool PhysicsScene::PlaneToCircle(PhysicsObject* firstObject, PhysicsObject* seco
 	Circle* circle = dynamic_cast<Circle*>(secondObject);
 
 	if (circle != nullptr && plane != nullptr) {
-		glm::vec2 normal = plane->GetNormal();
+		glm::vec2 normal = plane->GetNormal(circle->GetVelocity());
 
-		float circleToPlane = glm::dot(circle->GetPosition(), plane->GetNormal()) - plane->GetDistance();
+		float circleToPlane = glm::dot(circle->GetPosition(), plane->GetNormal(circle->GetVelocity())) - plane->GetDistance();
 
 		float intersection = circle->GetRadius() - circleToPlane;
-		float velocityOutOfPlane = glm::dot(circle->GetVelocity(), plane->GetNormal());
+		float velocityOutOfPlane = glm::dot(circle->GetVelocity(), plane->GetNormal(circle->GetVelocity()));
 
 		if (intersection > 0 && velocityOutOfPlane < 0) {
 
@@ -274,7 +274,7 @@ bool PhysicsScene::PlaneToBox(PhysicsObject* firstObject, PhysicsObject* secondO
 		glm::vec2 contact(0, 0);
 		float contactVelocity = 0.f;
 
-		glm::vec2 planeOrigin = plane->GetNormal() * plane->GetDistance();
+		glm::vec2 planeOrigin = plane->GetNormal(box->GetVelocity()) * plane->GetDistance();
 
 		//loop through all points on box
 		for (float x = -box->GetExtents().x; x < box->GetWidth(); x += box->GetWidth()) {
@@ -283,14 +283,14 @@ bool PhysicsScene::PlaneToBox(PhysicsObject* firstObject, PhysicsObject* secondO
 				//get world position of current point
 				glm::vec2 worldPos = box->GetPosition() + x * box->GetLocalX() + y * box->GetLocalY();
 
-				float distFromPlane = glm::dot(worldPos - planeOrigin, plane->GetNormal());
+				float distFromPlane = glm::dot(worldPos - planeOrigin, plane->GetNormal(box->GetVelocity()));
 
 				//calculate velocity of point based on box velocity and box angular velocity
 				glm::vec2 displacement = x * box->GetLocalX() + y * box->GetLocalY();
 				glm::vec2 pointVelocity = box->GetVelocity() + box->GetAngularVelocity() * glm::vec2(-displacement.y, displacement.x);
 
 				//calculate point velocity in direction of normal
-				float velocityOutOfPlane = glm::dot(pointVelocity, plane->GetNormal());
+				float velocityOutOfPlane = glm::dot(pointVelocity, plane->GetNormal(box->GetVelocity()));
 
 				//if point is within the plane && point not moving out of plane, collision is occurring
 				if (distFromPlane < 0 && velocityOutOfPlane <= 0) {
@@ -303,7 +303,7 @@ bool PhysicsScene::PlaneToBox(PhysicsObject* firstObject, PhysicsObject* secondO
 
 		//resolve collision if present
 		if (numberOfContacts > 0) {
-			ResolveOneWayCollision(plane, box, plane->GetNormal(), contact / (float)numberOfContacts);
+			ResolveOneWayCollision(plane, box, plane->GetNormal(box->GetVelocity()), contact / (float)numberOfContacts);
 			return true;
 		}
 	}
@@ -360,7 +360,7 @@ bool PhysicsScene::BoxToPlane(PhysicsObject* firstObject, PhysicsObject* secondO
 		glm::vec2 contact(0, 0);
 		float contactVelocity = 0.f;
 
-		glm::vec2 planeOrigin = plane->GetNormal() * plane->GetDistance();
+		glm::vec2 planeOrigin = plane->GetNormal(box->GetVelocity()) * plane->GetDistance();
 
 		//loop through all points on box
 		for (float x = -box->GetExtents().x; x < box->GetWidth(); x += box->GetWidth()) {
@@ -369,13 +369,13 @@ bool PhysicsScene::BoxToPlane(PhysicsObject* firstObject, PhysicsObject* secondO
 				//get world position of current point
 				glm::vec2 worldPos = box->GetPosition() + x * box->GetLocalX() + y * box->GetLocalY();
 
-				float distFromPlane = glm::dot(worldPos - planeOrigin, plane->GetNormal());
+				float distFromPlane = glm::dot(worldPos - planeOrigin, plane->GetNormal(box->GetVelocity()));
 
 				//calculate velocity of point based on box velocity and box angular velocity
 				glm::vec2 displacement = x * box->GetLocalX() + y * box->GetLocalY();
 				glm::vec2 pointVelocity = box->GetVelocity() + box->GetAngularVelocity() * glm::vec2(-displacement.y, displacement.x);
 
-				float velocityOutOfPlane = glm::dot(pointVelocity, plane->GetNormal());
+				float velocityOutOfPlane = glm::dot(pointVelocity, plane->GetNormal(box->GetVelocity()));
 
 				if (distFromPlane < 0 && velocityOutOfPlane <= 0) {
 					numberOfContacts++;
@@ -386,7 +386,7 @@ bool PhysicsScene::BoxToPlane(PhysicsObject* firstObject, PhysicsObject* secondO
 		}
 
 		if (numberOfContacts > 0) {
-			ResolveOneWayCollision(plane, box, plane->GetNormal(), contact / (float)numberOfContacts);
+			ResolveOneWayCollision(plane, box, plane->GetNormal(box->GetVelocity()), contact / (float)numberOfContacts);
 			return true;
 		}
 	}
@@ -423,7 +423,6 @@ void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* sec
 	//vector perpendicular to normal
 	glm::vec2 perp(collisionNormal.y, -collisionNormal.x);
 
-
 	float r1 = glm::dot(collisionLocation - firstObject->GetPosition(), -perp);
 	float r2 = glm::dot(collisionLocation - secondObject->GetPosition(), perp);
 
@@ -432,6 +431,24 @@ void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* sec
 
 	if (v1 > v2) {
 
+		//calculating friction
+		glm::vec2 relativeVelocity = (secondObject->GetVelocity() + secondObject->GetAngularVelocity()) - (firstObject->GetVelocity() + firstObject->GetAngularVelocity());
+
+		//calculate relative velocity in direction perpendicular to the normal
+		glm::vec2 tangentVelocity = relativeVelocity - glm::dot(relativeVelocity, collisionNormal) * collisionNormal;
+
+		//calculate safe normal
+		if (!(tangentVelocity.x < 1e-8 && tangentVelocity.y < 1e-8)) {
+			tangentVelocity = glm::normalize(tangentVelocity);
+		}
+
+		float jt = -glm::dot(relativeVelocity, tangentVelocity) / ((1 / firstObject->GetEffectiveMass(r1)) + (1 / secondObject->GetEffectiveMass(r2)));
+
+		glm::vec2 frictionImpulse;
+
+		float staticFriction = (firstObject->GetStaticFriction() + secondObject->GetStaticFriction())/2;
+		float dynamicFriction = (firstObject->GetDynamicFriction() + secondObject->GetDynamicFriction()) / 2;
+
 		float elasticity = (firstObject->GetElasticity() + secondObject->GetElasticity()) /2;
 
 		float j = (- (1 + elasticity) * (v2 - v1)) / 
@@ -439,7 +456,15 @@ void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* sec
 
 		glm::vec2 impulse = collisionNormal * j;
 
+		if (std::fabsf(jt) <= j * dynamicFriction) {
+			frictionImpulse = jt * tangentVelocity;
+		}
+		else {
+			frictionImpulse = -j * tangentVelocity * dynamicFriction;
+		}
+
 		firstObject->ApplyImpulseToActor(secondObject, impulse, collisionLocation, perp);
+		firstObject->ApplyImpulseToActor(secondObject, frictionImpulse, collisionLocation, perp);
 	}
 }
 

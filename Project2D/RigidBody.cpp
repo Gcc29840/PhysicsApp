@@ -1,7 +1,7 @@
 #include "RigidBody.h"
 #include "glm/ext.hpp"
 
-RigidBody::RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity) : PhysicsObject(shapeID, DYNAMIC) {
+RigidBody::RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity, float staticFriction, float dynamciFriction) : PhysicsObject(shapeID, DYNAMIC) {
 	m_position = position;
 	m_orientation = orientation;
 

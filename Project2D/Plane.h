@@ -1,10 +1,10 @@
 #pragma once
-#include "PhysicsObject.h"
+#include "StaticBody.h"
 #include "glm\vec2.hpp"
 #include "glm/vec4.hpp"
 
 
-class Plane : public PhysicsObject {
+class Plane : public StaticBody {
 public:
 	Plane(glm::vec2 normal, float distance);
 	~Plane();
@@ -13,7 +13,7 @@ public:
 	virtual void Draw() override;
 	virtual void ResetPosition() override;
 
-	glm::vec2 GetNormal() { return m_normal; }
+	virtual glm::vec2 GetNormal(glm::vec2 otherVelocity) override { return m_normal; }
 	float GetDistance() { return m_distanceToOrigin; }
 	
 
