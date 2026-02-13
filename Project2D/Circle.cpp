@@ -2,7 +2,7 @@
 #include "Gizmos.h"
 #include <iostream>
 
-Circle::Circle(glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float mass, float radius, glm::vec4 colour) : RigidBody(CIRCLE, position, velocity, acceleration, 0.f, mass){
+Circle::Circle(glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float mass, float elasticity, float radius, glm::vec4 colour) : RigidBody(CIRCLE, position, velocity, acceleration, 0.f, mass, elasticity){
 	m_radius = radius;
 	m_colour = colour;
 }

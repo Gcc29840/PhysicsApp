@@ -19,6 +19,7 @@ PhysicsScene::PhysicsScene() {
 	m_timeStep = 0.01f;
 	m_accumulatedTime = 0.0f;
 	m_gravity = { 0,0 };
+	m_airResistance = 0;
 }
 
 PhysicsScene::~PhysicsScene() {
@@ -43,6 +44,7 @@ void PhysicsScene::AddActor(PhysicsObject* actorToAdd) {
 
 			if (dynamicObject != nullptr) {
 				dynamicObject->SetGravity(m_gravity);
+				dynamicObject->SetAirResistance(m_airResistance, minLinearThreshold, minAngularThreshold);
 			}
 		}
 	}
@@ -99,7 +101,23 @@ void PhysicsScene::SetGravity(const glm::vec2& gravity) {
 			RigidBody* dynamicObject = dynamic_cast<RigidBody*>(m_actors[i]);
 
 			if (dynamicObject != nullptr) {
-				dynamicObject->Accelerate(m_gravity);
+				dynamicObject->SetGravity(m_gravity);
+			}
+		}
+	}
+}
+
+void PhysicsScene::SetAirResistance(float airResistance) {
+	m_airResistance = airResistance;
+
+	for (int i = 0; i < m_actors.size(); i++) {
+
+		if (m_actors[i]->GetShape() != PhysicsObject::PLANE) {
+
+			RigidBody* dynamicObject = dynamic_cast<RigidBody*>(m_actors[i]);
+
+			if (dynamicObject != nullptr) {
+				dynamicObject->SetAirResistance(m_airResistance, minLinearThreshold, minAngularThreshold);
 			}
 		}
 	}
@@ -414,7 +432,7 @@ void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* sec
 
 	if (v1 > v2) {
 
-		float elasticity = 1;
+		float elasticity = (firstObject->GetElasticity() + secondObject->GetElasticity()) /2;
 
 		float j = (- (1 + elasticity) * (v2 - v1)) / 
 			((1 / firstObject->GetEffectiveMass(r1)) + (1 / secondObject->GetEffectiveMass(r2)));
@@ -444,7 +462,7 @@ void PhysicsScene::ResolveOneWayCollision(PhysicsObject* staticObject, RigidBody
 
 	float effectiveMass = dynamicObject->GetEffectiveMass(r);
 
-	float elasticity = 1;
+	float elasticity = dynamicObject->GetElasticity();
 
 	//j == the magnitude(strength) of the impulse
 	float j = -(1 + elasticity) * velocityOutOfStaticObject * effectiveMass;

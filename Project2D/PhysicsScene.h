@@ -19,6 +19,9 @@ public:
 	void SetGravity(const glm::vec2& gravity);
 	glm::vec2 GetGravity() const { return m_gravity; }
 
+	void SetAirResistance(float airResistance);
+	float GetAirResistance() const { return m_airResistance; }
+
 	float GetTotalEnergy();
 
 	void SetTimeStep(const float timeStep) { m_timeStep = timeStep; }
@@ -42,5 +45,10 @@ protected:
 	float m_timeStep;
 	std::vector<PhysicsObject*> m_actors;
 	float m_accumulatedTime;
+
+	float m_airResistance;
+
+	const float minLinearThreshold = 0.1;
+	const float minAngularThreshold = 0.01;
 };
 

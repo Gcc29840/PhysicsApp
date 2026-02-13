@@ -4,7 +4,7 @@
 
 class RigidBody : public PhysicsObject {
 public:
-	RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass);
+	RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity);
 
 	~RigidBody();
 
@@ -17,13 +17,20 @@ public:
 	float GetOrientation() const { return m_orientation; }
 
 	void SetGravity(glm::vec2 gravity);
+	void SetAirResistance(float airResistance, float minLinearThreshold, float minAngularThreshold);
 
 	void Accelerate(glm::vec2 acceleration);
+	void Drag(float drag);
 
 	glm::vec2 GetVelocity() { return m_velocity; }
 	float GetAngularVelocity() { return m_angularVelocity; }
 	glm::vec2 GetAcceleration() { return m_acceleration; }
 	float GetMass() { return m_mass; }
+	float GetLinearDrag() { return m_linearDrag; }
+	float GetAngularDrag() { return m_angularDrag; }
+	float GetElasticity() { return m_elasticity; }
+
+	//voi
 
 	float GetEffectiveMass(float radius) const;
 
@@ -39,11 +46,20 @@ protected:
 	float m_orientation;
 
 	glm::vec2 m_gravity;
+	float m_airResistance;
 
 	glm::vec2 m_velocity;
 	float m_angularVelocity;
 
+	float m_linearDrag;
+	float m_angularDrag;
+
 	glm::vec2 m_acceleration;
 	float m_mass;
+
+	float m_minLinearThreshold;
+	float m_minAngularThreshold;
+
+	float m_elasticity;
 };
 

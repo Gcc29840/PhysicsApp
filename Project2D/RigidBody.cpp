@@ -1,14 +1,25 @@
 #include "RigidBody.h"
 #include "glm/ext.hpp"
 
-RigidBody::RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass) : PhysicsObject(shapeID, DYNAMIC) {
+RigidBody::RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity) : PhysicsObject(shapeID, DYNAMIC) {
 	m_position = position;
+	m_orientation = orientation;
+
 	m_velocity = velocity;
 	m_acceleration = acceleration;
 	m_angularVelocity = 0;
-	m_orientation = orientation;
+	m_linearDrag = 0;
+	m_angularDrag = 0;
+
 	m_mass = mass;
+
 	m_gravity = glm::vec2(0, 0);
+	m_airResistance = 0;
+
+	m_minAngularThreshold = 0;
+	m_minLinearThreshold = 0;
+
+	m_elasticity = elasticity;
 }
 
 RigidBody::~RigidBody() {
@@ -16,6 +27,13 @@ RigidBody::~RigidBody() {
 }
 
 void RigidBody::FixedUpdate(float timeStep) {
+	
+	if (glm::length(m_velocity) < m_minLinearThreshold) {
+		m_velocity = glm::vec2(0, 0);
+	}
+	if (fabsf(m_angularVelocity) < m_minAngularThreshold) {
+		m_angularVelocity = 0;
+	}
 
 	float ya = m_velocity.y;
 	float yb = m_velocity.y + (m_acceleration.y * (timeStep / 2));
@@ -30,9 +48,12 @@ void RigidBody::FixedUpdate(float timeStep) {
 	m_position.y = m_position.y + (timeStep / 6) * (ya + (2 * yb) + (2 * yc) + yd);
 	m_position.x = m_position.x + (timeStep / 6) * (xa + (2 * xb) + (2 * xc) + xd);
 
+	m_orientation += m_angularVelocity * timeStep;
+
 	m_velocity += m_acceleration * timeStep;
 
-	m_orientation += m_angularVelocity * timeStep;
+	m_velocity -= m_velocity * m_linearDrag * timeStep;
+	m_angularVelocity -= m_angularVelocity * m_angularDrag * timeStep;
 }
 
 void RigidBody::ApplyImpulse(glm::vec2 impulse, glm::vec2 radialVector, glm::vec2 perp) {
@@ -61,8 +82,25 @@ void RigidBody::SetGravity(glm::vec2 gravity) {
 	}
 }
 
+void RigidBody::SetAirResistance(float airResistance, float minLinearThreshold, float minAngularThreshold) {
+	if (airResistance != m_airResistance) {
+		float difference = airResistance - m_airResistance;
+
+		m_airResistance = airResistance;
+		m_minLinearThreshold = minLinearThreshold;
+		m_minAngularThreshold = minAngularThreshold;
+
+		Drag(difference);
+	}
+}
+
 void RigidBody::Accelerate(glm::vec2 acceleration) {
 	m_acceleration += acceleration;
+}
+
+void RigidBody::Drag(float drag) {
+	m_linearDrag += drag;
+	m_angularDrag += drag;
 }
 
 float RigidBody::GetEffectiveMass(float radius) const {
