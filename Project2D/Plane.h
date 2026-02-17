@@ -16,6 +16,8 @@ public:
 	virtual glm::vec2 GetNormal(glm::vec2 otherVelocity) override { return m_normal; }
 	float GetDistance() { return m_distanceToOrigin; }
 	
+	virtual float GetNormalForce(float mass, float gravity) override;
+
 
 protected:
 	glm::vec2 m_normal;

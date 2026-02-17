@@ -71,13 +71,13 @@ bool Application2D::startup() {
 
 	m_physicsScene->AddActor(m_secondBall);
 
-	//Box* box1 = new Box(glm::vec2(20, -20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(2, 3), 3.0f, glm::vec4(1, /0, /1, 1));
-	//
-	//m_physicsScene->AddActor(box1);
+	/*Box* box1 = new Box(glm::vec2(20, -20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(2, 3), 3.0f, 0.5, 0.8, 0.5, glm::vec4(1, 0, 1, 1));
+	
+	m_physicsScene->AddActor(box1);*/
 
-	/*Box* box2 = new Box(glm::vec2(-40, 20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(4, 5), 3.0f, 0.5, glm::vec4(1, 0, 1, 1));
+	Box* box2 = new Box(glm::vec2(-40, 20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(4, 5), 3.0f, 0.4, 0.8, 0.5, glm::vec4(1, 0, 1, 1));
 
-	m_physicsScene->AddActor(box2);*/
+	m_physicsScene->AddActor(box2);
 
 	/*SetUpDemo(glm::vec2(-20, 0), 20, 20, -9.8);*/
 
@@ -108,8 +108,6 @@ void Application2D::update(float deltaTime) {
 	aie::Gizmos::clear();
 
 	m_physicsScene->Update(deltaTime);
-	
-	std::cout << m_physicsScene->GetTotalEnergy() << std::endl;
 
 	// exit the application
 	if (input->isKeyDown(aie::INPUT_KEY_ESCAPE)) {

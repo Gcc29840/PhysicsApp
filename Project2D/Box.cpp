@@ -1,5 +1,6 @@
 #include "Box.h"
 #include <cmath>
+#include <iostream>
 #include "Gizmos.h"
 #include "glm/ext.hpp"
 
@@ -17,6 +18,7 @@ void Box::FixedUpdate(float timestep) {
 	RigidBody::FixedUpdate(timestep);
 
 	GenerateLocalAxes();
+	std::cout << m_velocity.x << std::endl;
 }
 
 void Box::Draw() {

@@ -1,7 +1,7 @@
 #include "RigidBody.h"
 #include "glm/ext.hpp"
 
-RigidBody::RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity, float staticFriction, float dynamciFriction) : PhysicsObject(shapeID, DYNAMIC) {
+RigidBody::RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity, float staticFriction, float dynamicFriction) : PhysicsObject(shapeID, DYNAMIC) {
 	m_position = position;
 	m_orientation = orientation;
 
@@ -20,6 +20,9 @@ RigidBody::RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, 
 	m_minLinearThreshold = 0;
 
 	m_elasticity = elasticity;
+
+	m_staticFriction = staticFriction;
+	m_dynamicFriction = dynamicFriction;
 }
 
 RigidBody::~RigidBody() {
@@ -54,6 +57,7 @@ void RigidBody::FixedUpdate(float timeStep) {
 
 	m_velocity -= m_velocity * m_linearDrag * timeStep;
 	m_angularVelocity -= m_angularVelocity * m_angularDrag * timeStep;
+
 }
 
 void RigidBody::ApplyImpulse(glm::vec2 impulse, glm::vec2 radialVector, glm::vec2 perp) {
@@ -69,6 +73,10 @@ void RigidBody::ApplyImpulseToActor(RigidBody* otherActor, glm::vec2 impulse, gl
 
 	otherActor->ApplyImpulse(impulse, otherRelPos, perp);
 	ApplyImpulse(-impulse, selfRelPos, perp);
+}
+
+void RigidBody::SetPosition(glm::vec2 position) {
+	m_position = position;
 }
 
 void RigidBody::SetGravity(glm::vec2 gravity) {

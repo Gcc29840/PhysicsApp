@@ -4,6 +4,7 @@
 
 class PhysicsObject;
 class RigidBody;
+class StaticBody;
 
 class PhysicsScene {
 public:
@@ -37,8 +38,11 @@ public:
 	static bool BoxToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool BoxToBox(PhysicsObject* firstObject, PhysicsObject* secondObject);
 
+	static void ApplyTwoWayContactForces(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal, float penetrationDepth);
+	static void ApplyOneWayContactForces(PhysicsObject* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal, float penetrationDepth);
+
 	static void ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal, glm::vec2 collisionLocation);
-	static void ResolveOneWayCollision(PhysicsObject* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal, glm::vec2 collisionLocation);
+	static void ResolveOneWayCollision(StaticBody* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal, glm::vec2 collisionLocation);
 
 protected:
 	glm::vec2 m_gravity;

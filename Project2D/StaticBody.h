@@ -7,5 +7,6 @@ public:
 	~StaticBody();
 
 	virtual glm::vec2 GetNormal(glm::vec2 otherVelocity) = 0;
+	virtual float GetNormalForce(float otherMass, float gravity) = 0;
 };
 
