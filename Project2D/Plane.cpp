@@ -1,5 +1,6 @@
 #include "Plane.h"
 #include "Gizmos.h"
+#include <cmath>
 
 Plane::Plane(glm::vec2 normal, float distance) : StaticBody(PLANE) {
 	m_normal = normal;
@@ -34,5 +35,20 @@ void Plane::Draw() {
 
 void Plane::ResetPosition() {
 
+}
+
+float Plane::GetNormalForce(float mass, float gravity) {
+	glm::vec2 perp = glm::vec2(-m_normal.y, m_normal.x);
+
+	if (perp.y <= 1e-8) {
+		return mass;
+	}
+
+
+	float hypoteneuse = std::sqrt((perp.x + perp.x) + (perp.y * perp.y));
+
+	float cos = perp.x / hypoteneuse;
+
+	return mass * gravity * cos;
 }
 

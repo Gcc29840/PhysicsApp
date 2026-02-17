@@ -16,6 +16,8 @@ public:
 	glm::vec2 GetPosition() const { return m_position; }
 	float GetOrientation() const { return m_orientation; }
 
+	void SetPosition(glm::vec2 position);
+
 	void SetGravity(glm::vec2 gravity);
 	void SetAirResistance(float airResistance, float minLinearThreshold, float minAngularThreshold);
 

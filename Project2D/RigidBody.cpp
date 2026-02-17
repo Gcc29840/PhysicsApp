@@ -87,6 +87,10 @@ void RigidBody::ApplyImpulseToActor(RigidBody* otherActor, glm::vec2 impulse, gl
 	ApplyImpulse(-impulse, selfRelPos);
 }
 
+void RigidBody::SetPosition(glm::vec2 position) {
+	m_position = position;
+}
+
 void RigidBody::SetGravity(glm::vec2 gravity) {
 
 	if (gravity != m_gravity) {
