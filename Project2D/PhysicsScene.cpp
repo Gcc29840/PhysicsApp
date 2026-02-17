@@ -72,12 +72,14 @@ void PhysicsScene::Update(float frameTime) {
 				int shapeID1 = object1->GetShape();
 				int shapeID2 = object2->GetShape();
 
-				int functionIDX = (shapeID1 * PhysicsObject::SHAPE_COUNT) + shapeID2;
+				if (shapeID1 >= 0 && shapeID2 >= 0) {
+					int functionIDX = (shapeID1 * PhysicsObject::SHAPE_COUNT) + shapeID2;
 
-				fn collisionFunctionPtr = collisionFunctionArray[functionIDX];
+					fn collisionFunctionPtr = collisionFunctionArray[functionIDX];
 
-				if (collisionFunctionPtr != nullptr) {
-					collisionFunctionPtr(object1, object2);
+					if (collisionFunctionPtr != nullptr) {
+						collisionFunctionPtr(object1, object2);
+					}
 				}
 			}
 		}

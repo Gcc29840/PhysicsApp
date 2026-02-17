@@ -4,13 +4,13 @@
 
 class RigidBody : public PhysicsObject {
 public:
-	RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity, float staticFriction, float dynamciFriction);
+	RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity, float staticFriction, float dynamicFriction, bool isKinematic);
 
 	~RigidBody();
 
 	virtual void FixedUpdate(float timeStep) override;
 
-	void ApplyImpulse(glm::vec2 impulse, glm::vec2 radialVector, glm::vec2 perp);
+	void ApplyImpulse(glm::vec2 impulse, glm::vec2 radialVector);
 	void ApplyImpulseToActor(RigidBody* otherActor, glm::vec2 impulse, glm::vec2 worldPos, glm::vec2 perp);
 
 	glm::vec2 GetPosition() const { return m_position; }
@@ -46,8 +46,10 @@ public:
 	float GetEnergy();
 
 protected:
+
+	bool m_isKinematic;
+
 	glm::vec2 m_position;
-	float m_orientation;
 
 	glm::vec2 m_gravity;
 	float m_airResistance;

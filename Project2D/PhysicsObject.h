@@ -1,17 +1,21 @@
 #pragma once
+#include "glm/vec2.hpp"
 
 class PhysicsObject {
 public:
 	enum ShapeType {
-		CIRCLE,
+		SPRING = -1,
+		CIRCLE = 0,
 		PLANE,
 		BOX,
+		ROPE,
 		SHAPE_COUNT
 	};
 
 	enum PhysicsPreset {
 		STATIC,
 		DYNAMIC,
+		OVERLAPPING,
 		PRESET_COUNT
 	};
 
@@ -26,8 +30,18 @@ public:
 	ShapeType GetShape() { return m_shapeID; }
 	PhysicsPreset GetPhysicsPreset() { return m_physicsPreset; }
 
+	void GenerateLocalAxes();
+
+	glm::vec2 GetLocalX() { return m_localX; }
+	glm::vec2 GetLocalY() { return m_localY; }
+
 protected:
 	ShapeType m_shapeID;
 	PhysicsPreset m_physicsPreset;
+
+	glm::vec2 m_localX;
+	glm::vec2 m_localY;
+
+	float m_orientation;
 };
 

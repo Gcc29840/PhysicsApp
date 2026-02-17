@@ -3,7 +3,7 @@
 #include "glm/vec4.hpp"
 class Circle : public RigidBody {
 public:
-	Circle(glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float mass, float elasticity, float staticFriction, float dynamicFriction, float radius, glm::vec4 colour);
+	Circle(glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float mass, float elasticity, float staticFriction, float dynamicFriction, bool isKinematic, float radius, glm::vec4 colour);
 	~Circle();
 
 	virtual void Draw() override;
