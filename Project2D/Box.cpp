@@ -3,20 +3,12 @@
 #include "Gizmos.h"
 #include "glm/ext.hpp"
 
-Box::Box(glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, glm::vec2 extents, float mass, float elasticity, float staticFriction, float dynamicFriction, glm::vec4 colour) : RigidBody(BOX, position, velocity, acceleration, orientation, mass, elasticity, staticFriction, dynamicFriction) {
+Box::Box(glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, glm::vec2 extents, float mass, float elasticity, float staticFriction, float dynamicFriction, bool isKinematic, glm::vec4 colour) : RigidBody(BOX, position, velocity, acceleration, orientation, mass, elasticity, staticFriction, dynamicFriction, isKinematic) {
 	m_colour = colour;
 	m_extents = extents;
-
-	GenerateLocalAxes();
 }
 
 Box::~Box() {
-}
-
-void Box::FixedUpdate(float timestep) {
-	RigidBody::FixedUpdate(timestep);
-
-	GenerateLocalAxes();
 }
 
 void Box::Draw() {
@@ -31,15 +23,6 @@ void Box::Draw() {
 
 	aie::Gizmos::add2DTri(p1, p2, p4, m_colour);
 	aie::Gizmos::add2DTri(p1, p4, p3, m_colour);
-}
-
-void Box::GenerateLocalAxes() {
-
-	float cos = std::cosf(m_orientation);
-	float sin = std::sinf(m_orientation);
-
-	m_localX = glm::vec2(cos, sin);
-	m_localY = glm::vec2(-sin, cos);
 }
 
 float Box::GetWidth() const{

@@ -1,7 +1,7 @@
 #include "RigidBody.h"
 #include "glm/ext.hpp"
 
-RigidBody::RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity, float staticFriction, float dynamciFriction) : PhysicsObject(shapeID, DYNAMIC) {
+RigidBody::RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity, float staticFriction, float dynamicFriction, bool isKinematic) : PhysicsObject(shapeID, DYNAMIC) {
 	m_position = position;
 	m_orientation = orientation;
 
@@ -20,6 +20,13 @@ RigidBody::RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, 
 	m_minLinearThreshold = 0;
 
 	m_elasticity = elasticity;
+
+	m_staticFriction = staticFriction;
+	m_dynamicFriction = dynamicFriction;
+
+	m_isKinematic = isKinematic;
+
+	GenerateLocalAxes();
 }
 
 RigidBody::~RigidBody() {
@@ -27,36 +34,45 @@ RigidBody::~RigidBody() {
 }
 
 void RigidBody::FixedUpdate(float timeStep) {
-	
-	if (glm::length(m_velocity) < m_minLinearThreshold) {
-		m_velocity = glm::vec2(0, 0);
+	if (!m_isKinematic) {
+
+		if (glm::length(m_velocity) < m_minLinearThreshold) {
+			m_velocity = glm::vec2(0, 0);
+		}
+		if (fabsf(m_angularVelocity) < m_minAngularThreshold) {
+			m_angularVelocity = 0;
+		}
+
+		float ya = m_velocity.y;
+		float yb = m_velocity.y + (m_acceleration.y * (timeStep / 2));
+		float yc = m_velocity.y + (m_acceleration.y * (timeStep / 2));
+		float yd = m_velocity.y + (m_acceleration.y * timeStep);
+
+		float xa = m_velocity.x;
+		float xb = m_velocity.x + (m_acceleration.x * (timeStep / 2));
+		float xc = m_velocity.x + (m_acceleration.x * (timeStep / 2));
+		float xd = m_velocity.x + (m_acceleration.x * timeStep);
+
+		m_position.y = m_position.y + (timeStep / 6) * (ya + (2 * yb) + (2 * yc) + yd);
+		m_position.x = m_position.x + (timeStep / 6) * (xa + (2 * xb) + (2 * xc) + xd);
+
+		m_orientation += m_angularVelocity * timeStep;
+
+		m_velocity += m_acceleration * timeStep;
+
+		/*m_velocity -= m_velocity * m_linearDrag * timeStep;
+		m_angularVelocity -= m_angularVelocity * m_angularDrag * timeStep;*/
+
+		GenerateLocalAxes();
 	}
-	if (fabsf(m_angularVelocity) < m_minAngularThreshold) {
+	else {
+		m_velocity = { 0,0 };
 		m_angularVelocity = 0;
+		m_acceleration = { 0,0 };
 	}
-
-	float ya = m_velocity.y;
-	float yb = m_velocity.y + (m_acceleration.y * (timeStep / 2));
-	float yc = m_velocity.y + (m_acceleration.y * (timeStep / 2));
-	float yd = m_velocity.y + (m_acceleration.y * timeStep);
-
-	float xa = m_velocity.x;
-	float xb = m_velocity.x + (m_acceleration.x * (timeStep / 2));
-	float xc = m_velocity.x + (m_acceleration.x * (timeStep / 2));
-	float xd = m_velocity.x + (m_acceleration.x * timeStep);
-
-	m_position.y = m_position.y + (timeStep / 6) * (ya + (2 * yb) + (2 * yc) + yd);
-	m_position.x = m_position.x + (timeStep / 6) * (xa + (2 * xb) + (2 * xc) + xd);
-
-	m_orientation += m_angularVelocity * timeStep;
-
-	m_velocity += m_acceleration * timeStep;
-
-	m_velocity -= m_velocity * m_linearDrag * timeStep;
-	m_angularVelocity -= m_angularVelocity * m_angularDrag * timeStep;
 }
 
-void RigidBody::ApplyImpulse(glm::vec2 impulse, glm::vec2 radialVector, glm::vec2 perp) {
+void RigidBody::ApplyImpulse(glm::vec2 impulse, glm::vec2 radialVector) {
 
 	m_velocity += (impulse / m_mass);
 	m_angularVelocity += (impulse.y * radialVector.x - impulse.x * radialVector.y) / GetMomentOfInertia();
@@ -67,8 +83,8 @@ void RigidBody::ApplyImpulseToActor(RigidBody* otherActor, glm::vec2 impulse, gl
 	glm::vec2 selfRelPos = worldPos - m_position;
 	glm::vec2 otherRelPos = worldPos - otherActor->m_position;
 
-	otherActor->ApplyImpulse(impulse, otherRelPos, perp);
-	ApplyImpulse(-impulse, selfRelPos, perp);
+	otherActor->ApplyImpulse(impulse, otherRelPos);
+	ApplyImpulse(-impulse, selfRelPos);
 }
 
 void RigidBody::SetGravity(glm::vec2 gravity) {

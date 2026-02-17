@@ -71,12 +71,14 @@ void PhysicsScene::Update(float frameTime) {
 				int shapeID1 = object1->GetShape();
 				int shapeID2 = object2->GetShape();
 
-				int functionIDX = (shapeID1 * PhysicsObject::SHAPE_COUNT) + shapeID2;
+				if (shapeID1 >= 0 && shapeID2 >= 0) {
+					int functionIDX = (shapeID1 * PhysicsObject::SHAPE_COUNT) + shapeID2;
 
-				fn collisionFunctionPtr = collisionFunctionArray[functionIDX];
+					fn collisionFunctionPtr = collisionFunctionArray[functionIDX];
 
-				if (collisionFunctionPtr != nullptr) {
-					collisionFunctionPtr(object1, object2);
+					if (collisionFunctionPtr != nullptr) {
+						collisionFunctionPtr(object1, object2);
+					}
 				}
 			}
 		}
@@ -437,8 +439,10 @@ void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* sec
 		//calculate relative velocity in direction perpendicular to the normal
 		glm::vec2 tangentVelocity = relativeVelocity - glm::dot(relativeVelocity, collisionNormal) * collisionNormal;
 
+		bool unSafe = (fabsf(tangentVelocity.x) < 1e-8 && fabsf(tangentVelocity.y) < 1e-8);
+
 		//calculate safe normal
-		if (!(tangentVelocity.x < 1e-8 && tangentVelocity.y < 1e-8)) {
+		if (!(unSafe)) {
 			tangentVelocity = glm::normalize(tangentVelocity);
 		}
 
@@ -464,7 +468,7 @@ void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* sec
 		}
 
 		firstObject->ApplyImpulseToActor(secondObject, impulse, collisionLocation, perp);
-		firstObject->ApplyImpulseToActor(secondObject, frictionImpulse, collisionLocation, perp);
+		firstObject->ApplyImpulseToActor(secondObject, frictionImpulse, collisionLocation, collisionNormal);
 	}
 }
 
@@ -494,7 +498,7 @@ void PhysicsScene::ResolveOneWayCollision(PhysicsObject* staticObject, RigidBody
 
 	glm::vec2 impulse = collisionNormal * j;
 
-	dynamicObject->ApplyImpulse(impulse, localPointOfContact, (collisionLocation - dynamicObject->GetPosition()));
+	dynamicObject->ApplyImpulse(impulse, localPointOfContact);
 }
 
 

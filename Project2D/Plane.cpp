@@ -5,6 +5,9 @@ Plane::Plane(glm::vec2 normal, float distance) : StaticBody(PLANE) {
 	m_normal = normal;
 	m_distanceToOrigin = distance;
 	m_colour = glm::vec4(1, 1, 1, 1);
+
+	m_localY = m_normal;
+	m_localX = glm::vec2(-m_normal.y, m_normal.x);
 }
 
 Plane::~Plane() {

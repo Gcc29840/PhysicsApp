@@ -33,6 +33,4 @@ protected:
 
 	Circle* m_firstBall;
 	Circle* m_secondBall;
-
-
 };

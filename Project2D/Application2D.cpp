@@ -7,6 +7,7 @@
 #include "Circle.h"
 #include "Plane.h"
 #include "Box.h"
+#include "Spring.h"
 #include "glm\ext.hpp"
 #include <iostream>
 
@@ -63,13 +64,18 @@ bool Application2D::startup() {
 	m_physicsScene->AddActor(rightWall);
 
 
-	m_firstBall = new Circle(glm::vec2(-30, 1), glm::vec2(40, 0), glm::vec2(0, 0), 3.0f, 0.8, 0.6, 0.3, 2, glm::vec4(1, 1, 1, 1));
+	m_firstBall = new Circle(glm::vec2(-30, 0), glm::vec2(0, 0), glm::vec2(0, 0), 3.0f, 1, 0.6, 0.3, true, 2, glm::vec4(1, 1, 1, 1));
 	m_physicsScene->AddActor(m_firstBall);
 
 
-	m_secondBall = new Circle(glm::vec2(20, 0), glm::vec2(-20, 0), glm::vec2(0, 0), 3.0f, 0.8, 0.6, 0.3, 2, glm::vec4(1, 0, 1, 1));
+	m_secondBall = new Circle(glm::vec2(10, -20), glm::vec2(0, 0), glm::vec2(0, 0), 3.0f, 1, 0.6, 0.3, false , 2, glm::vec4(1, 0, 1, 1));
 
 	m_physicsScene->AddActor(m_secondBall);
+
+	Spring* spring = new Spring(m_firstBall, m_secondBall, 500, 10, 0, glm::vec4(0, 0, 1, 1));
+
+	m_physicsScene->AddActor(spring);
+
 
 	//Box* box1 = new Box(glm::vec2(20, -20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(2, 3), 3.0f, glm::vec4(1, /0, /1, 1));
 	//
