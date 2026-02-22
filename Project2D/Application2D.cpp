@@ -9,6 +9,7 @@
 #include "Box.h"
 #include "Spring.h"
 #include "glm\ext.hpp"
+#include "Rope.h"
 #include <iostream>
 
 Application2D::Application2D() {
@@ -45,22 +46,18 @@ bool Application2D::startup() {
 	m_physicsScene->SetAirResistance(0.3f);
 	
 	Plane* ground = new Plane(glm::vec2(0, 1), -50);
-
 	m_physicsScene->AddActor(ground);
 
 
 	Plane* roof = new Plane(glm::vec2(0, -1), -50);
-
 	m_physicsScene->AddActor(roof);
 
 
 	Plane* leftWall = new Plane(glm::vec2(1, 0), -50);
-
 	m_physicsScene->AddActor(leftWall);
 
 
 	Plane* rightWall = new Plane(glm::vec2(-1, 0), -50);
-
 	m_physicsScene->AddActor(rightWall);
 
 
@@ -69,21 +66,22 @@ bool Application2D::startup() {
 
 
 	m_secondBall = new Circle(glm::vec2(10, -20), glm::vec2(0, 0), glm::vec2(0, 0), 3.0f, 1, 0.6, 0.3, false , 2, glm::vec4(1, 0, 1, 1));
-
 	m_physicsScene->AddActor(m_secondBall);
 
 	Spring* spring = new Spring(m_firstBall, m_secondBall, 500, 10, 0, glm::vec4(0, 0, 1, 1));
-
 	m_physicsScene->AddActor(spring);
 
+
+	Rope* rope = new Rope(5, glm::vec2(0, 0), 5, glm::vec2(1, 0), 0.6, 0.3, 1.f, 3.0f, 100, 0, glm::vec4(0, 1, 1, 1));
+	m_physicsScene->AddActor(rope);
 
 	//Box* box1 = new Box(glm::vec2(20, -20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(2, 3), 3.0f, glm::vec4(1, /0, /1, 1));
 	//
 	//m_physicsScene->AddActor(box1);
 
-	Box* box2 = new Box(glm::vec2(-40, 20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(4, 5), 3.0f, 0.4, 0.8, 0.5, glm::vec4(1, 0, 1, 1));
+	/*Box* box2 = new Box(glm::vec2(-40, 20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(4, 5), 3.0f, 0.4, 0.8, 0.5, false, glm::vec4(1, 0, 1, 1));
 
-	m_physicsScene->AddActor(box2);
+	m_physicsScene->AddActor(box2);*/
 
 	/*SetUpDemo(glm::vec2(-20, 0), 20, 20, -9.8);*/
 

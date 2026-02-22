@@ -4,11 +4,11 @@
 class PhysicsObject {
 public:
 	enum ShapeType {
-		SPRING = -1,
+		SPRING = -2,
+		ROPE = -1,
 		CIRCLE = 0,
 		PLANE,
 		BOX,
-		ROPE,
 		SHAPE_COUNT
 	};
 

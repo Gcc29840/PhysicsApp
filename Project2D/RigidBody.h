@@ -17,7 +17,7 @@ public:
 	float GetOrientation() const { return m_orientation; }
 
 	void SetPosition(glm::vec2 position);
-
+	void SetKinematic(bool kinematic) { m_isKinematic = kinematic; }
 	void SetGravity(glm::vec2 gravity);
 	void SetAirResistance(float airResistance, float minLinearThreshold, float minAngularThreshold);
 

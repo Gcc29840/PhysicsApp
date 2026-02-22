@@ -6,6 +6,7 @@
 #include "glm/glm.hpp"
 #include "RigidBody.h"
 #include "StaticBody.h"
+#include "Rope.h"
 #include <iostream>
 
 typedef bool(*fn)(PhysicsObject*, PhysicsObject*);
@@ -39,14 +40,25 @@ void PhysicsScene::AddActor(PhysicsObject* actorToAdd) {
 	if ((std::find(m_actors.begin(), m_actors.end(), actorToAdd) == m_actors.end())) {
 		m_actors.push_back(actorToAdd);
 
-		if (actorToAdd->GetShape() != PhysicsObject::PLANE) {
+		if (actorToAdd->GetPhysicsPreset() == PhysicsObject::DYNAMIC) {
 
-			RigidBody* dynamicObject = dynamic_cast<RigidBody*>(actorToAdd);
+			if (actorToAdd->GetShape() == PhysicsObject::ROPE) {
+				Rope* rope = dynamic_cast<Rope*>(actorToAdd);
 
-			if (dynamicObject != nullptr) {
-				dynamicObject->SetGravity(m_gravity);
-				dynamicObject->SetAirResistance(m_airResistance, minLinearThreshold, minAngularThreshold);
+				if (rope != nullptr) {
+					rope->SetGravity(m_gravity);
+					rope->SetAirResistance(m_airResistance, minLinearThreshold, minAngularThreshold);
+				}
 			}
+			else {
+				RigidBody* dynamicObject = dynamic_cast<RigidBody*>(actorToAdd);
+
+				if (dynamicObject != nullptr) {
+					dynamicObject->SetGravity(m_gravity);
+					dynamicObject->SetAirResistance(m_airResistance, minLinearThreshold, minAngularThreshold);
+				}
+			}
+
 		}
 	}
 }
@@ -99,13 +111,23 @@ void PhysicsScene::SetGravity(const glm::vec2& gravity) {
 
 	for (int i = 0; i < m_actors.size(); i++) {
 
-		if (m_actors[i]->GetShape() != PhysicsObject::PLANE) {
+		if (m_actors[i]->GetPhysicsPreset() == PhysicsObject::DYNAMIC) {
 
-			RigidBody* dynamicObject = dynamic_cast<RigidBody*>(m_actors[i]);
+			if (m_actors[i]->GetShape() == PhysicsObject::ROPE) {
+				Rope* rope = dynamic_cast<Rope*>(m_actors[i]);
 
-			if (dynamicObject != nullptr) {
-				dynamicObject->SetGravity(m_gravity);
+				if (rope != nullptr) {
+					rope->SetGravity(m_gravity);
+				}
 			}
+			else {
+				RigidBody* dynamicObject = dynamic_cast<RigidBody*>(m_actors[i]);
+
+				if (dynamicObject != nullptr) {
+					dynamicObject->SetGravity(m_gravity);
+				}
+			}
+
 		}
 	}
 }
@@ -115,13 +137,23 @@ void PhysicsScene::SetAirResistance(float airResistance) {
 
 	for (int i = 0; i < m_actors.size(); i++) {
 
-		if (m_actors[i]->GetShape() != PhysicsObject::PLANE) {
+		if (m_actors[i]->GetPhysicsPreset() == PhysicsObject::DYNAMIC) {
 
-			RigidBody* dynamicObject = dynamic_cast<RigidBody*>(m_actors[i]);
+			if (m_actors[i]->GetShape() == PhysicsObject::ROPE) {
+				Rope* rope = dynamic_cast<Rope*>(m_actors[i]);
 
-			if (dynamicObject != nullptr) {
-				dynamicObject->SetAirResistance(m_airResistance, minLinearThreshold, minAngularThreshold);
+				if (rope != nullptr) {
+					rope->SetAirResistance(m_airResistance, minLinearThreshold, minAngularThreshold);
+				}
 			}
+			else {
+				RigidBody* dynamicObject = dynamic_cast<RigidBody*>(m_actors[i]);
+
+				if (dynamicObject != nullptr) {
+					dynamicObject->SetAirResistance(m_airResistance, minLinearThreshold, minAngularThreshold);
+				}
+			}
+
 		}
 	}
 }
@@ -560,7 +592,7 @@ void PhysicsScene::ResolveOneWayCollision(StaticBody* staticObject, RigidBody* d
 	//j == the magnitude(strength) of the impulse
 	float j = -(1 + elasticity) * velocityOutOfStaticObject * effectiveMass;
 
-	float jTangent = -glm::dot(relativeVelocity, tangentVelocity) /  1/effectiveMass + -1;
+	float jTangent = -glm::dot(relativeVelocity, tangentVelocity) /  1/dynamicObject->GetMass();
 
 
 	glm::vec2 frictionImpulse;
@@ -578,8 +610,10 @@ void PhysicsScene::ResolveOneWayCollision(StaticBody* staticObject, RigidBody* d
 		frictionImpulse = normalForce * -tangentVelocity * dynamicFriction;
 	}
 
-	dynamicObject->ApplyImpulse(frictionImpulse, localPointOfContact, collisionNormal);
-	dynamicObject->ApplyImpulse(impulse, localPointOfContact, tangentVelocity);
+	dynamicObject->ApplyImpulse(frictionImpulse, localPointOfContact);
+	dynamicObject->ApplyImpulse(impulse, localPointOfContact);
+
+	glm::vec2 velocity = dynamicObject->GetVelocity();
 
 }
 

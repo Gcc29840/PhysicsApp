@@ -1,4 +1,5 @@
 #include "RigidBody.h"
+#include <iostream>
 #include "glm/ext.hpp"
 
 RigidBody::RigidBody(ShapeType shapeID, glm::vec2 position, glm::vec2 velocity, glm::vec2 acceleration, float orientation, float mass, float elasticity, float staticFriction, float dynamicFriction, bool isKinematic) : PhysicsObject(shapeID, DYNAMIC) {
@@ -60,10 +61,13 @@ void RigidBody::FixedUpdate(float timeStep) {
 
 		m_velocity += m_acceleration * timeStep;
 
-		/*m_velocity -= m_velocity * m_linearDrag * timeStep;
-		m_angularVelocity -= m_angularVelocity * m_angularDrag * timeStep;*/
+		m_velocity -= m_velocity * m_linearDrag * timeStep;
+		m_angularVelocity -= m_angularVelocity * m_angularDrag * timeStep;
 
 		GenerateLocalAxes();
+
+		std::cout << m_position.y << std::endl;
+		std::cout << m_acceleration.y << std::endl;
 	}
 	else {
 		m_velocity = { 0,0 };
