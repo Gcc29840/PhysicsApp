@@ -7,9 +7,9 @@
 #include "Circle.h"
 #include "Plane.h"
 #include "Box.h"
-#include "Spring.h"
-#include "glm\ext.hpp"
 #include "Rope.h"
+#include "SoftBody.h"
+#include "glm\ext.hpp"
 #include <iostream>
 
 Application2D::Application2D() {
@@ -41,7 +41,7 @@ bool Application2D::startup() {
 		m_physicsScene = new PhysicsScene();
 	}
 	
-	m_physicsScene->SetTimeStep(0.001f);
+	m_physicsScene->SetTimeStep(0.01f);
 	m_physicsScene->SetGravity(glm::vec2(0, -98.0));
 	m_physicsScene->SetAirResistance(0.3f);
 	
@@ -72,8 +72,23 @@ bool Application2D::startup() {
 	m_physicsScene->AddActor(spring);
 
 
-	Rope* rope = new Rope(5, glm::vec2(0, 0), 5, glm::vec2(1, 0), 0.6, 0.3, 1.f, 3.0f, 100, 0, glm::vec4(0, 1, 1, 1));
-	m_physicsScene->AddActor(rope);
+	//Rope* rope = new Rope(5, glm::vec2(0, 0), 2, glm::vec2(1, 0), 0.6, 0.3, 0.5f, 3.0f, 1000, 0, glm::vec4(0, 1, 1, 1));
+	//m_physicsScene->AddActor(rope);
+
+	//rope->SetJointPos(0, { 0,0 }, true);
+
+	std::vector<std::string> asciiMap = {
+		"111111",
+		"111111",
+		"001100",
+		"001100",
+		"111111",
+		"111111"
+	};
+
+	SoftBody* jellyT = new SoftBody(asciiMap, 5, { 0,0 }, 0.6, 0.3, 0.5f, 3.0f, 1000, 0, glm::vec4(0, 1, 1, 1));
+
+	m_physicsScene->AddActor(jellyT);
 
 	//Box* box1 = new Box(glm::vec2(20, -20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(2, 3), 3.0f, glm::vec4(1, /0, /1, 1));
 	//
@@ -166,8 +181,6 @@ void Application2D::SetUpDemo(glm::vec2 startPos, float incline, float speed, fl
 	float RKVelocityX = cosf(incline * (M_PI / 180.f)) * speed;
 	float RKVelocityY = sinf(incline * (M_PI / 180.f)) * speed;
 	float RKDeltaV = 0;
-
-	std::cout << RKVelocityY << std::endl << std::endl;
 
 
 	//green

@@ -36,11 +36,10 @@ RigidBody::~RigidBody() {
 
 void RigidBody::FixedUpdate(float timeStep) {
 	if (!m_isKinematic) {
-
-		if (glm::length(m_velocity) < m_minLinearThreshold) {
+		if (glm::length(m_velocity) * (timeStep * 100) < m_minLinearThreshold * (timeStep * 100)) {
 			m_velocity = glm::vec2(0, 0);
 		}
-		if (fabsf(m_angularVelocity) < m_minAngularThreshold) {
+		if (fabsf(m_angularVelocity) * (timeStep * 100) < m_minAngularThreshold * (timeStep * 100)) {
 			m_angularVelocity = 0;
 		}
 
@@ -62,12 +61,11 @@ void RigidBody::FixedUpdate(float timeStep) {
 		m_velocity += m_acceleration * timeStep;
 
 		m_velocity -= m_velocity * m_linearDrag * timeStep;
+
 		m_angularVelocity -= m_angularVelocity * m_angularDrag * timeStep;
 
-		GenerateLocalAxes();
 
-		std::cout << m_position.y << std::endl;
-		std::cout << m_acceleration.y << std::endl;
+		GenerateLocalAxes();
 	}
 	else {
 		m_velocity = { 0,0 };

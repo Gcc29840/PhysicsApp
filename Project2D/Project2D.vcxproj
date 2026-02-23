@@ -182,6 +182,7 @@
     <ClCompile Include="Plane.cpp" />
     <ClCompile Include="RigidBody.cpp" />
     <ClCompile Include="Rope.cpp" />
+    <ClCompile Include="SoftBody.cpp" />
     <ClCompile Include="Spring.cpp" />
     <ClCompile Include="StaticBody.cpp" />
   </ItemGroup>
@@ -195,6 +196,7 @@
     <ClInclude Include="Plane.h" />
     <ClInclude Include="RigidBody.h" />
     <ClInclude Include="Rope.h" />
+    <ClInclude Include="SoftBody.h" />
     <ClInclude Include="Spring.h" />
     <ClInclude Include="StaticBody.h" />
   </ItemGroup>

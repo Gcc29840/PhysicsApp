@@ -3,10 +3,11 @@
 #include "Circle.h"
 #include "Plane.h"
 #include "Box.h"
-#include "glm/glm.hpp"
 #include "RigidBody.h"
 #include "StaticBody.h"
 #include "Rope.h"
+#include "SoftBody.h"
+#include "glm/glm.hpp"
 #include <iostream>
 
 typedef bool(*fn)(PhysicsObject*, PhysicsObject*);
@@ -48,6 +49,14 @@ void PhysicsScene::AddActor(PhysicsObject* actorToAdd) {
 				if (rope != nullptr) {
 					rope->SetGravity(m_gravity);
 					rope->SetAirResistance(m_airResistance, minLinearThreshold, minAngularThreshold);
+				}
+			}
+			if (actorToAdd->GetShape() == PhysicsObject::SOFTBODY) {
+				SoftBody* softBody = dynamic_cast<SoftBody*>(actorToAdd);
+
+				if (softBody != nullptr) {
+					softBody->SetGravity(m_gravity);
+					softBody->SetAirResistance(m_airResistance, minLinearThreshold, minAngularThreshold);
 				}
 			}
 			else {
@@ -93,6 +102,30 @@ void PhysicsScene::Update(float frameTime) {
 						collisionFunctionPtr(object1, object2);
 					}
 				}
+				else if (shapeID1 == -1 || shapeID2 == -1) {
+					if (shapeID1 == -1) {
+						Rope* rope = static_cast<Rope*>(object1);
+
+						rope->CheckForCollisions(object2);
+					}
+					if (shapeID2 == -1) {
+						Rope* rope = static_cast<Rope*>(object2);
+
+						rope->CheckForCollisions(object1);
+					}
+				}
+				else if (shapeID1 == -2 || shapeID2 == -2) {
+					if (shapeID1 == -2) {
+						SoftBody* softBody = static_cast<SoftBody*>(object1);
+
+						softBody->CheckForCollisions(object2);
+					}
+					if (shapeID2 == -2) {
+						SoftBody* softBody = static_cast<SoftBody*>(object2);
+
+						softBody->CheckForCollisions(object1);
+					}
+				}
 			}
 		}
 	}
@@ -120,6 +153,13 @@ void PhysicsScene::SetGravity(const glm::vec2& gravity) {
 					rope->SetGravity(m_gravity);
 				}
 			}
+			if (m_actors[i]->GetShape() == PhysicsObject::SOFTBODY) {
+				SoftBody* softBody = dynamic_cast<SoftBody*>(m_actors[i]);
+
+				if (softBody != nullptr) {
+					softBody->SetGravity(m_gravity);
+				}
+			}
 			else {
 				RigidBody* dynamicObject = dynamic_cast<RigidBody*>(m_actors[i]);
 
@@ -144,6 +184,13 @@ void PhysicsScene::SetAirResistance(float airResistance) {
 
 				if (rope != nullptr) {
 					rope->SetAirResistance(m_airResistance, minLinearThreshold, minAngularThreshold);
+				}
+			}
+			if (m_actors[i]->GetShape() == PhysicsObject::SOFTBODY) {
+				SoftBody* softBody = dynamic_cast<SoftBody*>(m_actors[i]);
+
+				if (softBody != nullptr) {
+					softBody->SetAirResistance(m_airResistance, minLinearThreshold, minAngularThreshold);
 				}
 			}
 			else {
@@ -545,11 +592,6 @@ void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* sec
 		else {
 			frictionImpulse = -j * tangentVelocity * dynamicFriction;
 		}
-
-
-		std::cout << glm::length(tangentVelocity) << std::endl;
-		std::cout << glm::length(frictionImpulse) << std::endl;
-
 
 		firstObject->ApplyImpulseToActor(secondObject, impulse, collisionLocation, perp);
 		firstObject->ApplyImpulseToActor(secondObject, frictionImpulse, collisionLocation, collisionNormal);

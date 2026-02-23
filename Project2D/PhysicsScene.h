@@ -38,6 +38,7 @@ public:
 	static bool BoxToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool BoxToBox(PhysicsObject* firstObject, PhysicsObject* secondObject);
 
+
 	static void ApplyTwoWayContactForces(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal, float penetrationDepth);
 	static void ApplyOneWayContactForces(PhysicsObject* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal, float penetrationDepth);
 
@@ -52,7 +53,7 @@ protected:
 
 	float m_airResistance;
 
-	const float minLinearThreshold = 0.1;
+	const float minLinearThreshold = 0.02f;
 	const float minAngularThreshold = 0.01;
 };
 

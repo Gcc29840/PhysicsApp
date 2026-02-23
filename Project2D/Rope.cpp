@@ -34,7 +34,7 @@ Rope::Rope(int length, glm::vec2 startPos, float jointDist, glm::vec2 spawnDirec
 	glm::vec2 jointPos = startPos;
 
 	for (int i = 0; i < m_currentSize; i+= 2) {
-		m_components[i] = new Joint(jointPos, m_staticFriction, m_dynamicFriction, m_jointMass, m_collisionElasticity, colour);
+		m_components[i] = new Joint(jointPos, m_staticFriction, m_dynamicFriction, m_jointMass, m_collisionElasticity, true, colour);
 
 		jointPos += spawnDirection * jointDist;
 	}
@@ -55,6 +55,7 @@ Rope::~Rope() {
 			m_components[i] = nullptr;
 		}
 	}
+	delete m_components;
 }
 
 void Rope::FixedUpdate(float timeStep) {
@@ -64,7 +65,7 @@ void Rope::FixedUpdate(float timeStep) {
 }
 
 void Rope::Draw() {
-	for (int i = 0; i < m_currentSize; i++) {
+	for (int i = 1; i < m_currentSize - 1; i+= 2) {
 		m_components[i]->Draw();
 	}
 }
@@ -98,7 +99,7 @@ bool Rope::AddJoint(glm::vec2 direction) {
 		glm::vec2 jointPos = previous->GetPosition() + (direction * m_segmentRestLength);
 
 		//create new joint at position
-		Joint* newJoint = new Joint(jointPos, m_staticFriction, m_dynamicFriction, m_jointMass, m_collisionElasticity, m_colour);;
+		Joint* newJoint = new Joint(jointPos, m_staticFriction, m_dynamicFriction, m_jointMass, m_collisionElasticity, true, m_colour);;
 
 		//add joint to array
 		m_components[m_currentSize + 1] = newJoint;
@@ -138,6 +139,8 @@ bool Rope::SetJointPos(int jointIndex, glm::vec2 pos, bool lockInPlace) {
 			joint->SetKinematic(true);
 			joint->SetCollisionEnabled(false);
 		}
+
+		return true;
 	}
 	else {
 		return false;
