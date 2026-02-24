@@ -16,8 +16,6 @@ Application2D::Application2D() {
 	m_physicsScene = nullptr;
 	m_2dRenderer = nullptr;
 	m_font = nullptr;
-	m_firstBall = nullptr;
-	m_secondBall = nullptr;
 }
 
 Application2D::~Application2D() {
@@ -41,7 +39,7 @@ bool Application2D::startup() {
 		m_physicsScene = new PhysicsScene();
 	}
 	
-	m_physicsScene->SetTimeStep(0.01f);
+	m_physicsScene->SetTimeStep(0.001f);
 	m_physicsScene->SetGravity(glm::vec2(0, -98.0));
 	m_physicsScene->SetAirResistance(0.3f);
 	
@@ -61,34 +59,44 @@ bool Application2D::startup() {
 	m_physicsScene->AddActor(rightWall);
 
 
-	m_firstBall = new Circle(glm::vec2(-30, 0), glm::vec2(0, 0), glm::vec2(0, 0), 3.0f, 1, 0.6, 0.3, true, 2, glm::vec4(1, 1, 1, 1));
-	m_physicsScene->AddActor(m_firstBall);
-
-
-	m_secondBall = new Circle(glm::vec2(10, -20), glm::vec2(0, 0), glm::vec2(0, 0), 3.0f, 1, 0.6, 0.3, false , 2, glm::vec4(1, 0, 1, 1));
-	m_physicsScene->AddActor(m_secondBall);
-
-	Spring* spring = new Spring(m_firstBall, m_secondBall, 500, 10, 0, glm::vec4(0, 0, 1, 1));
-	m_physicsScene->AddActor(spring);
-
-
 	//Rope* rope = new Rope(5, glm::vec2(0, 0), 2, glm::vec2(1, 0), 0.6, 0.3, 0.5f, 3.0f, 1000, 0, glm::vec4(0, 1, 1, 1));
 	//m_physicsScene->AddActor(rope);
 
 	//rope->SetJointPos(0, { 0,0 }, true);
 
-	std::vector<std::string> asciiMap = {
-		"111111",
-		"111111",
-		"001100",
-		"001100",
-		"111111",
-		"111111"
+	std::vector<std::string> asciiMapI = {
+		"111111111",
+		"111111111",
+		"111111111",
+		"000111000",
+		"000111000",
+		"000111000",
+		"111111111",
+		"111111111",
+		"111111111"
 	};
 
-	SoftBody* jellyT = new SoftBody(asciiMap, 5, { 0,0 }, 0.6, 0.3, 0.5f, 3.0f, 1000, 0, glm::vec4(0, 1, 1, 1));
+	SoftBody* jellyI = new SoftBody(asciiMapI, 2, { 0,0 }, 0.6, 0.3, 0.5f, 3.0f, 10000, 5, glm::vec4(0, 1, 1, 1));
+
+	m_physicsScene->AddActor(jellyI);
+
+
+	std::vector<std::string> asciiMapT = {
+		"111111111",
+		"111111111",
+		"111111111",
+		"000111000",
+		"000111000",
+		"000111000",
+		"000111000",
+		"000111000",
+		"000111000"
+	};
+
+	SoftBody* jellyT = new SoftBody(asciiMapT, 2, { 0, -20 }, 0.6, 0.3, 0.5f, 3.0f, 10000, 5, glm::vec4(1, 0, 1, 1));
 
 	m_physicsScene->AddActor(jellyT);
+
 
 	//Box* box1 = new Box(glm::vec2(20, -20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(2, 3), 3.0f, glm::vec4(1, /0, /1, 1));
 	//
@@ -133,8 +141,15 @@ void Application2D::update(float deltaTime) {
 		quit();
 	}
 
-	if (input->wasKeyReleased(aie::INPUT_KEY_SPACE)) {
-		//m_firstBall->ApplyImpulse(glm::vec2(0,  100));
+	if (input->isMouseButtonDown(0)) {
+		int xScreen;
+		int yScreen;
+
+		input->getMouseXY(&xScreen, &yScreen);
+
+		glm::vec2 worldPos = ScreenToWorld(glm::vec2(xScreen, yScreen));
+
+		aie::Gizmos::add2DCircle(worldPos, 1, 24, { 0, 0, 1, 1 });
 	}
 	
 }
@@ -155,6 +170,19 @@ void Application2D::draw() {
 
 	// done drawing sprites
 	m_2dRenderer->end();
+}
+
+glm::vec2 Application2D::ScreenToWorld(glm::vec2 screenPos) {
+
+	glm::vec2 worldPos = screenPos;
+
+	worldPos.x -= getWindowWidth() / 2;
+	worldPos.y -= getWindowHeight() / 2;
+
+	worldPos.x = worldPos.x * 2.f * extents / getWindowWidth();
+	worldPos.y = worldPos.y * 2.f * extents / (aspectRatio * getWindowHeight());
+
+	return worldPos;
 }
 
 void Application2D::SetUpDemo(glm::vec2 startPos, float incline, float speed, float gravity) {

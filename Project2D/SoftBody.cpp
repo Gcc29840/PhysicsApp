@@ -1,6 +1,7 @@
 #include "SoftBody.h"
 #include "PhysicsScene.h"
 #include <cmath>
+#include "glm/ext.hpp"
 #include  <iostream>
 #include "Gizmos.h"
 
@@ -39,38 +40,25 @@ SoftBody::SoftBody(std::vector<std::string>& asciiMap, float jointDist, glm::vec
 		glm::vec2 jointPos = topLeft;
 
 		//determines whether or not joint is first in row
-		bool isHorizontalExternal = true;
-
-		//determines first joint in each column
-		bool* verticalExternals = new bool[m_rowLength];
-
-		//sets all columns to true as there are no joints in array
-		for (int i = 0; i < m_rowLength; i++) {
-			verticalExternals[i] = true;
-		}
+		bool isExternal;
 
 		//loop through rows and columns of ascii map
 		for (int i = 0; i < m_columnLength; i++) {
 			for (int j = 0; j < m_rowLength; j++) {
 				//add joint if indicated on ascii map
 				if (asciiMap[i][j] == '1') {
-					glm::vec4 colour = { 1, 0, 0, 1 };
 
-					if (j + 1 == m_rowLength) {
-						isHorizontalExternal = true;
+					if (j + 1 == m_rowLength || j == 0 || i + 1 == m_columnLength || i == 0) {
+						isExternal = true;
 					}
-					else if (asciiMap[i][j + 1] == '0') {
-						isHorizontalExternal = true;
+					else if (asciiMap[i][j + 1] == '0' || asciiMap[i][j - 1] == '0' || asciiMap[i - 1][j] == '0' || asciiMap[i + 1][j] == '0') {
+						isExternal = true;
 					}
-					else if (i + 1 == m_columnLength) {
-						verticalExternals[j] = true;
+					else {
+						isExternal = false;
 					}
-					else if (asciiMap[i + 1][j] == '0') {
-						verticalExternals[j] = true;
-					}
-					m_joints[i * m_rowLength + j] = new Joint(jointPos, m_staticFriction, m_dynamicFriction, m_jointMass, m_collisionElasticity, (isHorizontalExternal || verticalExternals[j]), colour);
-					isHorizontalExternal = false;
-					verticalExternals[j] = false;
+
+					m_joints[i * m_rowLength + j] = new Joint(jointPos, m_staticFriction, m_dynamicFriction, m_jointMass, m_collisionElasticity, isExternal, {1, 0, 0, 1});
 				}
 				else {
 					m_joints[i * m_rowLength + j] = nullptr;
@@ -81,11 +69,7 @@ SoftBody::SoftBody(std::vector<std::string>& asciiMap, float jointDist, glm::vec
 			//move to beginning of next row
 			jointPos.x = topLeft.x;
 			jointPos.y -= m_springRestLength;
-			isHorizontalExternal = true;
 		}
-
-		//deletes dynamic array
-		delete[] verticalExternals;
 
 		// initialise spring array
 		int springRows = m_rowLength - 1;
@@ -227,6 +211,14 @@ void SoftBody::FixedUpdate(float timeStep) {
 			m_joints[i]->FixedUpdate(timeStep);
 		}
 	}
+
+	for (int i = 0; i < m_currentJoints - 1; i++) {
+		for (int j = i + 1; j < m_currentJoints; j++) {
+			if (m_joints[i] && m_joints[j]) {
+				PhysicsScene::CircleToCircle(m_joints[i], m_joints[j]);
+			}
+		}
+	}
 }
 
 void SoftBody::Draw() {
@@ -238,25 +230,54 @@ void SoftBody::Draw() {
 			Joint* j10 = m_joints[i * m_rowLength + (j - 1)];
 			Joint* j11 = m_joints[i * m_rowLength + j];
 
+
+
 			if (j00 != nullptr && j01 != nullptr && j10 != nullptr && j11 != nullptr) {
 
-				aie::Gizmos::add2DTri(j01->GetPosition(), j00->GetPosition(), j10->GetPosition(), m_colour);
-				aie::Gizmos::add2DTri(j10->GetPosition(), j11->GetPosition(), j01->GetPosition(), m_colour);
+				glm::vec2 localY = (j00->GetPosition() - j10->GetPosition()) + (j01->GetPosition() - j11->GetPosition());
+				localY = glm::normalize(localY);
+
+				glm::vec2 localX = (j01->GetPosition() - j00->GetPosition()) + (j11->GetPosition() - j10->GetPosition());
+				localX = glm::normalize(localX);
+
+				float radius = j00->GetRadius();
+
+
+				glm::vec2 p1 = j00->GetPosition() - (localX * radius) + (localY * radius);
+
+				glm::vec2 p2 = j01->GetPosition() + (localX * radius) + (localY * radius);
+
+				glm::vec2 p3 = j10->GetPosition() - (localX * radius) - (localY * radius);
+
+				glm::vec2 p4 = j11->GetPosition() + (localX * radius) - (localY * radius);
+
+				aie::Gizmos::add2DTri(p2, p1, p3, m_colour);
+				aie::Gizmos::add2DTri(p3, p4, p2, m_colour);
+
 			}
 		}
 	}
 
-	for (int i = 0; i < m_currentSprings; i++) {
+	/*for (int i = 0; i < m_currentSprings; i++) {
 		if (m_springs[i]) {
 			m_springs[i]->Draw();
 		}
-	}
+	}*/
 
-	//for (int i = 0; i < m_currentJoints; i++) {
+	//std::vector<Joint*> externalJoints;
+
+	//for (int i = 1; i < m_currentJoints; i++) {
 	//	if (m_joints[i]) {
-	//		m_joints[i]->Draw();
+	//		if (m_joints[i]->GetIsExternal()) {
+	//			externalJoints.push_back(m_joints[i]);
+	//		}
 	//	}
 	//}
+
+	//for (int i = 1; i < externalJoints.size(); i++) {
+	//	aie::Gizmos::add2DLine(externalJoints[i - 1]->GetPosition(), externalJoints[i]->GetPosition(), m_colour);
+	//}
+
 }
 
 void SoftBody::SetGravity(glm::vec2 gravity) {
@@ -275,12 +296,25 @@ void SoftBody::SetAirResistance(float airResistance, float minLinearThreshold, f
 	}
 }
 
+bool SoftBody::PointIntersects(glm::vec2 point) {
+	
+	for (int i = 0; i < m_currentJoints; i++) {
+		if (m_joints[i]) {
+			if (m_joints[i]->PointIntersects(point)) {
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
 void SoftBody::CheckForCollisions(PhysicsObject* otherObject) {
 
 	int shapeIndex = otherObject->GetShape();
 	int functionIDX = shapeIndex;
 
-	if (shapeIndex > 0) {
+	if (shapeIndex >= 0) {
 
 		fn collisionFunctionPtr = softBodyCollisionFunctionArray[functionIDX];
 
@@ -293,13 +327,17 @@ void SoftBody::CheckForCollisions(PhysicsObject* otherObject) {
 				}
 			}
 		}
-		for (int i = 0; i < m_currentJoints - 1; i++) {
-			for (int j = i + 1; j < m_currentJoints; j++) {
-				if (m_joints[i] && m_joints[j]) {
-					PhysicsScene::CircleToCircle(m_joints[i], m_joints[j]);
+	}
+	if (shapeIndex == -2) {
+
+		SoftBody* softBody = static_cast<SoftBody*>(otherObject);
+
+		for (int i = 0; i < m_currentJoints; i++) {
+			if (m_joints[i] != nullptr) {
+				if (m_joints[i]->GetIsExternal() == true) {
+					softBody->CheckForCollisions(m_joints[i]);
 				}
 			}
 		}
 	}
-
 }

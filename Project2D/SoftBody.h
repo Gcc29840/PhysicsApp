@@ -18,6 +18,8 @@ public:
 	void SetGravity(glm::vec2 gravity);
 	void SetAirResistance(float airResistance, float minLinearThreshold, float minAngularThreshold);
 
+	virtual bool PointIntersects(glm::vec2 point) override;
+
 	void CheckForCollisions(PhysicsObject* otherObject);
 
 protected:

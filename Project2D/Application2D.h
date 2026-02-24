@@ -20,6 +20,8 @@ public:
 
 	void SetAspectRatio(float aspectRatio) { m_aspectRatio = aspectRatio; }
 
+	glm::vec2 ScreenToWorld(glm::vec2 screenPos);
+
 	void SetUpDemo(glm::vec2 startPos, float incline, float speed, float gravity);
 
 protected:
@@ -31,6 +33,6 @@ protected:
 
 	float m_aspectRatio;
 
-	Circle* m_firstBall;
-	Circle* m_secondBall;
+	const float extents = 100;
+	const float aspectRatio = 16.f / 9.f;
 };

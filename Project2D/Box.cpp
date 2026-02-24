@@ -38,6 +38,18 @@ float Box::GetMomentOfInertia() const {
 	return 1.f / 12.f * m_mass * ((2 * m_extents.x) * (2 * m_extents.y));
 }
 
+bool Box::PointIntersects(glm::vec2 point) {
+	
+	glm::vec2 pointRelPos = point - m_position;
+	pointRelPos = glm::vec2(glm::dot(pointRelPos, m_localX), glm::dot(pointRelPos, m_localY));
+
+	glm::vec2 p1 = m_position - (m_localX * m_extents.x) - (m_localY * m_extents.y);
+
+	glm::vec2 p2 = m_position + (m_localX * m_extents.x) + (m_localY * m_extents.y);
+
+	return (pointRelPos.x > p1.x && pointRelPos.y > p1.y) && (pointRelPos.x < p2.x && pointRelPos.y < p2.y);
+}
+
 bool Box::CheckBoxCorners(const Box& otherBox, glm::vec2& contact, int& numberOfContacts, int& penetration, glm::vec2& edgeNormal) {
 	
 	float minX, maxX, minY, maxY;

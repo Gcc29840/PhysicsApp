@@ -530,40 +530,110 @@ bool PhysicsScene::BoxToBox(PhysicsObject* firstObject, PhysicsObject* secondObj
 }
 
 void PhysicsScene::ApplyTwoWayContactForces(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal, float penetrationDepth) {
-	float firstMass = firstObject->GetMass();
-	float secondMass = secondObject->GetMass();
+	if (!firstObject->GetIsTrigger() && !secondObject->GetIsTrigger()) {
 
-	glm::vec2 firstMovementVector = (secondMass / (firstMass + secondMass)) * collisionNormal * penetrationDepth;
-	glm::vec2 secondMovementVector = (firstMass / (firstMass + secondMass)) * collisionNormal * penetrationDepth;
+		float firstMass = firstObject->GetMass();
+		float secondMass = secondObject->GetMass();
 
-	firstObject->SetPosition(firstObject->GetPosition() + firstMovementVector);
-	secondObject->SetPosition(secondObject->GetPosition() - secondMovementVector);
+		glm::vec2 firstMovementVector = (secondMass / (firstMass + secondMass)) * collisionNormal * penetrationDepth;
+		glm::vec2 secondMovementVector = (firstMass / (firstMass + secondMass)) * collisionNormal *	penetrationDepth;
+
+		firstObject->SetPosition(firstObject->GetPosition() + firstMovementVector);
+		secondObject->SetPosition(secondObject->GetPosition() - secondMovementVector);
+	}
+
 }
 
 void PhysicsScene::ApplyOneWayContactForces(PhysicsObject* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal, float penetrationDepth) {
-	glm::vec2 movementVector = collisionNormal * penetrationDepth;
+	if (!staticObject->GetIsTrigger() && !dynamicObject->GetIsTrigger()) {
+		glm::vec2 movementVector = collisionNormal * penetrationDepth;
 
-	dynamicObject->SetPosition(dynamicObject->GetPosition() + movementVector);
+		dynamicObject->SetPosition(dynamicObject->GetPosition() + movementVector);
+	}
 }
 
 void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal, glm::vec2 collisionLocation) {
 
-	//vector perpendicular to normal
-	glm::vec2 perp(collisionNormal.y, -collisionNormal.x);
+	if (!firstObject->GetIsTrigger() && !secondObject->GetIsTrigger()) {
 
-	float r1 = glm::dot(collisionLocation - firstObject->GetPosition(), -perp);
-	float r2 = glm::dot(collisionLocation - secondObject->GetPosition(), perp);
+		//vector perpendicular to normal
+		glm::vec2 perp(collisionNormal.y, -collisionNormal.x);
 
-	float v1 = glm::dot(firstObject->GetVelocity(), collisionNormal) - r1 * firstObject->GetAngularVelocity();
-	float v2 = glm::dot(secondObject->GetVelocity(), collisionNormal) - r2 * secondObject->GetAngularVelocity();
+		float r1 = glm::dot(collisionLocation - firstObject->GetPosition(), -perp);
+		float r2 = glm::dot(collisionLocation - secondObject->GetPosition(), perp);
 
-	if (v1 > v2) {
+		float v1 = glm::dot(firstObject->GetVelocity(), collisionNormal) - r1 * firstObject->GetAngularVelocity();
+		float v2 = glm::dot(secondObject->GetVelocity(), collisionNormal) - r2 * secondObject->GetAngularVelocity();
 
-		//calculating friction
-		glm::vec2 relativeVelocity = (secondObject->GetVelocity() + secondObject->GetAngularVelocity()) - (firstObject->GetVelocity() + firstObject->GetAngularVelocity());
+		if (v1 > v2) {
+
+			//calculating friction
+			glm::vec2 relativeVelocity = (secondObject->GetVelocity() + secondObject->GetAngularVelocity	()) - (firstObject->GetVelocity() + firstObject->GetAngularVelocity());
+
+			//calculate relative velocity in direction perpendicular to the normal
+			glm::vec2 tangentVelocity = relativeVelocity - glm::dot(relativeVelocity, collisionNormal) *	collisionNormal;
+
+			bool unSafe = (fabsf(tangentVelocity.x) < 1e-8 && fabsf(tangentVelocity.y) < 1e-8);
+
+			//calculate safe normal
+			if (!(unSafe)) {
+				tangentVelocity = glm::normalize(tangentVelocity);
+			}
+
+			float jTangent = -glm::dot(relativeVelocity, tangentVelocity) / ((1 / firstObject->GetEffectiveMass(r1)) + (1 / secondObject->GetEffectiveMass(r2)));
+
+			glm::vec2 frictionImpulse;
+
+			float staticFriction = (firstObject->GetStaticFriction() + secondObject->GetStaticFriction  ())/2;
+			float dynamicFriction = (firstObject->GetDynamicFriction() + secondObject->GetDynamicFriction   ()) / 2;
+
+			float elasticity = (firstObject->GetElasticity() + secondObject->GetElasticity()) /2;
+
+			float j = (- (1 + elasticity) * (v2 - v1)) / 
+				((1 / firstObject->GetEffectiveMass(r1)) + (1 / secondObject->GetEffectiveMass(r2)));
+
+			glm::vec2 impulse = collisionNormal * j;
+
+			if (std::fabsf(jTangent) <= j * staticFriction) {
+				frictionImpulse = jTangent * tangentVelocity;
+			}
+			else {
+				frictionImpulse = -j * tangentVelocity * dynamicFriction;
+			}
+
+			firstObject->ApplyImpulseToActor(secondObject, impulse, collisionLocation, perp);
+			firstObject->ApplyImpulseToActor(secondObject, frictionImpulse, collisionLocation,	collisionNormal);
+
+			if (firstObject->collisionCallback != nullptr) {
+				firstObject->collisionCallback(secondObject);
+			}
+			if (secondObject->collisionCallback != nullptr) {
+				secondObject->collisionCallback(firstObject);
+			}
+		}
+	}
+	else {
+		firstObject->AddObjectToTrigger(secondObject);
+		secondObject->AddObjectToTrigger(firstObject);
+	}
+}
+
+void PhysicsScene::ResolveOneWayCollision(StaticBody* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal, glm::vec2 collisionLocation) {
+
+	if (!staticObject->GetIsTrigger() && !dynamicObject->GetIsTrigger()) {
+
+		if (glm::dot(collisionNormal, dynamicObject->GetVelocity()) >= 0) {
+			return;
+		}
+
+		//define collision location in relation to dynamic object
+		glm::vec2 localPointOfContact = collisionLocation - dynamicObject->GetPosition();
+
+		//dynamic object velocity at point of contact (static object is static ergo velocity = 0)
+		glm::vec2 relativeVelocity = dynamicObject->GetVelocity() + dynamicObject-> GetAngularVelocity() * glm::vec2(-localPointOfContact.y, localPointOfContact.x);
 
 		//calculate relative velocity in direction perpendicular to the normal
-		glm::vec2 tangentVelocity = relativeVelocity - glm::dot(relativeVelocity, collisionNormal) * collisionNormal;
+		glm::vec2 tangentVelocity = relativeVelocity - glm::dot(relativeVelocity, collisionNormal) *	collisionNormal;
 
 		bool unSafe = (fabsf(tangentVelocity.x) < 1e-8 && fabsf(tangentVelocity.y) < 1e-8);
 
@@ -572,91 +642,49 @@ void PhysicsScene::ResolveTwoWayCollision(RigidBody* firstObject, RigidBody* sec
 			tangentVelocity = glm::normalize(tangentVelocity);
 		}
 
-		float jTangent = -glm::dot(relativeVelocity, tangentVelocity) / ((1 / firstObject->GetEffectiveMass(r1)) + (1 / secondObject->GetEffectiveMass(r2)));
+		float velocityOutOfStaticObject = glm::dot(relativeVelocity, collisionNormal);
+
+		//collision radius (distance between point of contact and centre of mass in the direction	perpendicular to the normal)
+		float r = glm::dot(localPointOfContact, glm::vec2(collisionNormal.y, -collisionNormal.x));
+		float rTangent = glm::dot(localPointOfContact, glm::vec2(tangentVelocity.y, -tangentVelocity.x));
+		
+
+		float effectiveMass = dynamicObject->GetEffectiveMass(r);
+
+		float elasticity = dynamicObject->GetElasticity();
+
+		//j == the magnitude(strength) of the impulse
+		float j = -(1 + elasticity) * velocityOutOfStaticObject * effectiveMass;
+
+		float jTangent = -glm::dot(relativeVelocity, tangentVelocity) /  1/dynamicObject->GetMass();
+
 
 		glm::vec2 frictionImpulse;
 
-		float staticFriction = (firstObject->GetStaticFriction() + secondObject->GetStaticFriction())/2;
-		float dynamicFriction = (firstObject->GetDynamicFriction() + secondObject->GetDynamicFriction()) / 2;
-
-		float elasticity = (firstObject->GetElasticity() + secondObject->GetElasticity()) /2;
-
-		float j = (- (1 + elasticity) * (v2 - v1)) / 
-			((1 / firstObject->GetEffectiveMass(r1)) + (1 / secondObject->GetEffectiveMass(r2)));
-
+		float staticFriction = dynamicObject->GetStaticFriction();
+		float dynamicFriction = dynamicObject->GetDynamicFriction();
 		glm::vec2 impulse = collisionNormal * j;
 
-		if (std::fabsf(jTangent) <= j * staticFriction) {
+		float normalForce = staticObject->GetNormalForce(effectiveMass, dynamicObject->GetAcceleration  ().y);
+
+		if (std::fabsf(jTangent) <= staticObject->GetNormalForce(effectiveMass, dynamicObject->GetAcceleration().y)  * staticFriction) {
 			frictionImpulse = jTangent * tangentVelocity;
 		}
 		else {
-			frictionImpulse = -j * tangentVelocity * dynamicFriction;
+			frictionImpulse = normalForce * -tangentVelocity * dynamicFriction;
 		}
 
-		firstObject->ApplyImpulseToActor(secondObject, impulse, collisionLocation, perp);
-		firstObject->ApplyImpulseToActor(secondObject, frictionImpulse, collisionLocation, collisionNormal);
-	}
-}
+		dynamicObject->ApplyImpulse(frictionImpulse, localPointOfContact);
+		dynamicObject->ApplyImpulse(impulse, localPointOfContact);
 
-void PhysicsScene::ResolveOneWayCollision(StaticBody* staticObject, RigidBody* dynamicObject, glm::vec2 collisionNormal, glm::vec2 collisionLocation) {
-
-	if (glm::dot(collisionNormal, dynamicObject->GetVelocity()) >= 0) {
-		return;
-	}
-
-	//define collision location in relation to dynamic object
-	glm::vec2 localPointOfContact = collisionLocation - dynamicObject->GetPosition();
-
-	//dynamic object velocity at point of contact (static object is static ergo velocity = 0)
-	glm::vec2 relativeVelocity = dynamicObject->GetVelocity() + dynamicObject->GetAngularVelocity() * glm::vec2(-localPointOfContact.y, localPointOfContact.x);
-
-	//calculate relative velocity in direction perpendicular to the normal
-	glm::vec2 tangentVelocity = relativeVelocity - glm::dot(relativeVelocity, collisionNormal) * collisionNormal;
-
-	bool unSafe = (fabsf(tangentVelocity.x) < 1e-8 && fabsf(tangentVelocity.y) < 1e-8);
-
-	//calculate safe normal
-	if (!(unSafe)) {
-		tangentVelocity = glm::normalize(tangentVelocity);
-	}
-
-	float velocityOutOfStaticObject = glm::dot(relativeVelocity, collisionNormal);
-
-	//collision radius (distance between point of contact and centre of mass in the direction perpendicular to the normal)
-	float r = glm::dot(localPointOfContact, glm::vec2(collisionNormal.y, -collisionNormal.x));
-	float rTangent = glm::dot(localPointOfContact, glm::vec2(tangentVelocity.y, -tangentVelocity.x));
-	
-
-	float effectiveMass = dynamicObject->GetEffectiveMass(r);
-
-	float elasticity = dynamicObject->GetElasticity();
-
-	//j == the magnitude(strength) of the impulse
-	float j = -(1 + elasticity) * velocityOutOfStaticObject * effectiveMass;
-
-	float jTangent = -glm::dot(relativeVelocity, tangentVelocity) /  1/dynamicObject->GetMass();
-
-
-	glm::vec2 frictionImpulse;
-
-	float staticFriction = dynamicObject->GetStaticFriction();
-	float dynamicFriction = dynamicObject->GetDynamicFriction();
-	glm::vec2 impulse = collisionNormal * j;
-
-	float normalForce = staticObject->GetNormalForce(effectiveMass, dynamicObject->GetAcceleration().y);
-
-	if (std::fabsf(jTangent) <= staticObject->GetNormalForce(effectiveMass, dynamicObject->GetAcceleration().y)  * staticFriction) {
-		frictionImpulse = jTangent * tangentVelocity;
+		if (dynamicObject->collisionCallback != nullptr) {
+			dynamicObject->collisionCallback(staticObject);
+		}
 	}
 	else {
-		frictionImpulse = normalForce * -tangentVelocity * dynamicFriction;
+		staticObject->AddObjectToTrigger(dynamicObject);
+		dynamicObject->AddObjectToTrigger(staticObject);
 	}
-
-	dynamicObject->ApplyImpulse(frictionImpulse, localPointOfContact);
-	dynamicObject->ApplyImpulse(impulse, localPointOfContact);
-
-	glm::vec2 velocity = dynamicObject->GetVelocity();
-
 }
 
 

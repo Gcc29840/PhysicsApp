@@ -66,12 +66,14 @@ void RigidBody::FixedUpdate(float timeStep) {
 
 
 		GenerateLocalAxes();
+
 	}
 	else {
 		m_velocity = { 0,0 };
 		m_angularVelocity = 0;
 		m_acceleration = { 0,0 };
 	}
+	PhysicsObject::FixedUpdate(timeStep);
 }
 
 void RigidBody::ApplyImpulse(glm::vec2 impulse, glm::vec2 radialVector) {

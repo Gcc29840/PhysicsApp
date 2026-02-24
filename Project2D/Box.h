@@ -18,6 +18,8 @@ public:
 
 	virtual float GetMomentOfInertia() const override;
 
+	virtual bool PointIntersects(glm::vec2 point) override;
+
 	bool CheckBoxCorners(const Box& otherBox, glm::vec2& contact, int& numberOfContacts, int& penetrationVector, glm::vec2& edgeNormal);
 
 protected:

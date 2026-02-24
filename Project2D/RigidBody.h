@@ -1,6 +1,7 @@
 #pragma once
 #include "PhysicsObject.h"
 #include "glm/vec2.hpp"
+#include <functional>
 
 class RigidBody : public PhysicsObject {
 public:
@@ -34,8 +35,6 @@ public:
 	float GetStaticFriction() { return m_staticFriction; }
 	float GetDynamicFriction() { return m_dynamicFriction; }
 
-	//voi
-
 	float GetEffectiveMass(float radius) const;
 
 	virtual float GetMomentOfInertia() const = 0;
@@ -44,6 +43,9 @@ public:
 	float GetKineticEnergy();
 	float GetPotentialEnergy();
 	float GetEnergy();
+
+	std::function<void(PhysicsObject*)> collisionCallback;
+
 
 protected:
 

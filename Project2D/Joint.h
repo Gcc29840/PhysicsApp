@@ -7,6 +7,8 @@ public:
 
 	void SetCollisionEnabled(bool enabled);
 
+	virtual void FixedUpdate(float timeStep) override;
+
 	bool GetCollisionEnabled() { return m_collisionEnabled; }
 	bool GetIsExternal() { return m_isExternal; }
 

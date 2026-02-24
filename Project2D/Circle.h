@@ -13,6 +13,8 @@ public:
 
 	virtual float GetMomentOfInertia() const override;
 
+	virtual bool PointIntersects(glm::vec2 point) override;
+
 protected:
 	float m_radius;
 	glm::vec4 m_colour;
