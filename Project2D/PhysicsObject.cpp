@@ -47,6 +47,14 @@ void PhysicsObject::SetIsTrigger(bool isTrigger) {
 	m_isTrigger = isTrigger;
 }
 
+void PhysicsObject::SetTriggerEnter(std::function<void(PhysicsObject*)> functionToTrigger) {
+	triggerOnEnter = functionToTrigger;
+}
+
+void PhysicsObject::SetTriggerExit(std::function<void(PhysicsObject*)> functionToTrigger) {
+	triggerOnExit = functionToTrigger;
+}
+
 void PhysicsObject::AddObjectToTrigger(PhysicsObject* object) {
 
 	if (m_isTrigger) {

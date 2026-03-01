@@ -6,7 +6,7 @@ public:
 	StaticBody(ShapeType shape);
 	~StaticBody();
 
-	virtual glm::vec2 GetNormal(glm::vec2 otherVelocity) = 0;
+	virtual glm::vec2 GetNormal(glm::vec2 otherPos) = 0;
 	virtual float GetNormalForce(float otherMass, float gravity) = 0;
 };
 

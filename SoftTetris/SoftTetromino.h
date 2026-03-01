@@ -11,12 +11,21 @@ enum class Tetromino {
 	Z
 };
 
-class SoftTetromino : public SoftBody {
+class SoftTetromino : public PhysicsObject {
 public:
-	SoftTetromino(Tetromino shape);
+	SoftTetromino(Tetromino shape, int rotation, glm::vec2 location);
 	~SoftTetromino();
 
-private:
+	void Regenerate(int rowDestroyed);
 
+	virtual void FixedUpdate(float timeStep) override;
+
+	void ConnectBlocks(SoftBody* firstBlock, SoftBody* secondBlock, glm::vec2 direction);
+
+private:
+	SoftBody** m_blocks;
+	std::vector<Spring*> m_springs;
+
+	glm::vec4 m_colour;
 };
 

@@ -22,6 +22,8 @@ public:
 
 	void CheckForCollisions(PhysicsObject* otherObject);
 
+	Joint* GetJoint(int index) { return m_joints[index]; }
+
 protected:
 	Joint** m_joints;
 	Spring** m_springs;

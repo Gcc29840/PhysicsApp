@@ -12,6 +12,7 @@ public:
 		CIRCLE = 0,
 		PLANE,
 		BOX,
+		AXIS_ALIGNED_BOX,
 		SHAPE_COUNT
 	};
 
@@ -42,6 +43,9 @@ public:
 	glm::vec2 GetLocalY() { return m_localY; }
 
 	virtual void SetIsTrigger(bool isTrigger);
+
+	void SetTriggerEnter(std::function<void(PhysicsObject*)> functionToTrigger);
+	void SetTriggerExit(std::function<void(PhysicsObject*)> functionToTrigger);
 
 	virtual void AddObjectToTrigger(PhysicsObject* object);
 

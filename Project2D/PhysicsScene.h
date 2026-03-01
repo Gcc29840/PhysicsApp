@@ -31,12 +31,22 @@ public:
 	static bool CircleToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool CircleToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool CircleToBox(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool CircleToAABB(PhysicsObject* firstObject, PhysicsObject* secondObject);
+
 	static bool PlaneToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool PlaneToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool PlaneToBox(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool PlaneToAABB(PhysicsObject* firstObject, PhysicsObject* secondObject);
+
 	static bool BoxToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool BoxToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
 	static bool BoxToBox(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool BoxToAABB(PhysicsObject* firstObject, PhysicsObject* secondObject);
+
+	static bool AABBToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool AABBToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool AABBToBox(PhysicsObject* firstObject, PhysicsObject* secondObject);
+	static bool AABBToAABB(PhysicsObject* firstObject, PhysicsObject* secondObject);
 
 
 	static void ApplyTwoWayContactForces(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal, float penetrationDepth);

@@ -3,6 +3,7 @@
 #include "Circle.h"
 #include "Plane.h"
 #include "Box.h"
+#include "AABB.h"
 #include "RigidBody.h"
 #include "StaticBody.h"
 #include "Rope.h"
@@ -13,9 +14,10 @@
 typedef bool(*fn)(PhysicsObject*, PhysicsObject*);
 
 static fn collisionFunctionArray[] = {
-	PhysicsScene::CircleToCircle, PhysicsScene::CircleToPlane, PhysicsScene::CircleToBox,
-	PhysicsScene::PlaneToCircle, PhysicsScene::PlaneToPlane, PhysicsScene::PlaneToBox,
-	PhysicsScene::BoxToCircle, PhysicsScene::BoxToPlane, PhysicsScene::BoxToBox,
+	PhysicsScene::CircleToCircle, PhysicsScene::CircleToPlane, PhysicsScene::CircleToBox, PhysicsScene::CircleToAABB, 
+	PhysicsScene::PlaneToCircle, PhysicsScene::PlaneToPlane, PhysicsScene::PlaneToBox, PhysicsScene::PlaneToAABB,
+	PhysicsScene::BoxToCircle, PhysicsScene::BoxToPlane, PhysicsScene::BoxToBox, PhysicsScene::BoxToAABB,
+	PhysicsScene::AABBToCircle, PhysicsScene::AABBToPlane, PhysicsScene::AABBToBox, PhysicsScene::AABBToAABB,
 };
 
 PhysicsScene::PhysicsScene() {
@@ -263,12 +265,12 @@ bool PhysicsScene::CircleToPlane(PhysicsObject* firstObject, PhysicsObject* seco
 	Plane* plane = dynamic_cast<Plane*>(secondObject);
 
 	if (circle != nullptr && plane != nullptr) {
-		glm::vec2 normal = plane->GetNormal(circle->GetVelocity());
+		glm::vec2 normal = plane->GetNormal(circle->GetPosition());
 
-		float circleToPlane = glm::dot(circle->GetPosition(), plane->GetNormal(circle->GetVelocity())) - plane->GetDistance();
+		float circleToPlane = glm::dot(circle->GetPosition(), plane->GetNormal(circle->GetPosition())) - plane->GetDistance();
 
 		float intersection = circle->GetRadius() - circleToPlane;
-		float velocityOutOfPlane = glm::dot(circle->GetVelocity(), plane->GetNormal(circle->GetVelocity()));
+		float velocityOutOfPlane = glm::dot(circle->GetVelocity(), plane->GetNormal(circle->GetPosition()));
 
 		if (intersection > 0 && velocityOutOfPlane < 0) {
 
@@ -329,17 +331,48 @@ bool PhysicsScene::CircleToBox(PhysicsObject* firstObject, PhysicsObject* second
 	return false;
 }
 
+bool PhysicsScene::CircleToAABB(PhysicsObject* firstObject, PhysicsObject* secondObject) {
+	Circle* circle = dynamic_cast<Circle*>(firstObject);
+	AABB* aabb = dynamic_cast<AABB*>(secondObject);
+
+	if (aabb && circle) {
+
+		glm::vec2 direction = glm::normalize(circle->GetPosition() - aabb->GetPos());
+
+		glm::vec2 closestPoint = circle->GetPosition() - (direction * circle->GetRadius());
+
+
+		if (closestPoint.x > aabb->GetMin().x && closestPoint.y > aabb->GetMin().y && closestPoint.x < aabb->GetMax().x && closestPoint.y < aabb->GetMax().y) {
+
+			float pen;
+
+			if (fabsf(closestPoint.x - aabb->GetPos().x) < fabsf(closestPoint.y - aabb->GetPos().y)) {
+				pen = fabsf(closestPoint.x - aabb->GetPos().x);
+			}
+			else {
+				pen = fabsf(closestPoint.y - aabb->GetPos().y);
+			}
+
+
+			ApplyOneWayContactForces(aabb, circle, aabb->GetNormal(circle->GetPosition()), pen);
+			ResolveOneWayCollision(aabb, circle, aabb->GetNormal(circle->GetPosition()), closestPoint);
+			return true;
+		}
+	}
+	return false;
+}
+
 bool PhysicsScene::PlaneToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject) {
 	Plane* plane = dynamic_cast<Plane*>(firstObject);
 	Circle* circle = dynamic_cast<Circle*>(secondObject);
 
 	if (circle != nullptr && plane != nullptr) {
-		glm::vec2 normal = plane->GetNormal(circle->GetVelocity());
+		glm::vec2 normal = plane->GetNormal(circle->GetPosition());
 
-		float circleToPlane = glm::dot(circle->GetPosition(), plane->GetNormal(circle->GetVelocity())) - plane->GetDistance();
+		float circleToPlane = glm::dot(circle->GetPosition(), normal - plane->GetDistance());
 
 		float intersection = circle->GetRadius() - circleToPlane;
-		float velocityOutOfPlane = glm::dot(circle->GetVelocity(), plane->GetNormal(circle->GetVelocity()));
+		float velocityOutOfPlane = glm::dot(circle->GetVelocity(), normal);
 
 		if (intersection > 0 && velocityOutOfPlane < 0) {
 
@@ -368,7 +401,7 @@ bool PhysicsScene::PlaneToBox(PhysicsObject* firstObject, PhysicsObject* secondO
 		float contactVelocity = 0.f;
 		float minPenetrationDepth = 0.f;
 
-		glm::vec2 planeOrigin = plane->GetNormal(box->GetVelocity()) * plane->GetDistance();
+		glm::vec2 planeOrigin = plane->GetNormal(box->GetPosition()) * plane->GetDistance();
 
 		//loop through all points on box
 		for (float x = -box->GetExtents().x; x < box->GetWidth(); x += box->GetWidth()) {
@@ -377,14 +410,14 @@ bool PhysicsScene::PlaneToBox(PhysicsObject* firstObject, PhysicsObject* secondO
 				//get world position of current point
 				glm::vec2 worldPos = box->GetPosition() + x * box->GetLocalX() + y * box->GetLocalY();
 
-				float distFromPlane = glm::dot(worldPos - planeOrigin, plane->GetNormal(box->GetVelocity()));
+				float distFromPlane = glm::dot(worldPos - planeOrigin, plane->GetNormal(box->GetPosition()));
 
 				//calculate velocity of point based on box velocity and box angular velocity
 				glm::vec2 displacement = x * box->GetLocalX() + y * box->GetLocalY();
 				glm::vec2 pointVelocity = box->GetVelocity() + box->GetAngularVelocity() * glm::vec2(-displacement.y, displacement.x);
 
 				//calculate point velocity in direction of normal
-				float velocityOutOfPlane = glm::dot(pointVelocity, plane->GetNormal(box->GetVelocity()));
+				float velocityOutOfPlane = glm::dot(pointVelocity, plane->GetNormal(box->GetPosition()));
 
 				//if point is within the plane && point not moving out of plane, collision is occurring
 				if (distFromPlane < 0 && velocityOutOfPlane <= 0) {
@@ -402,11 +435,15 @@ bool PhysicsScene::PlaneToBox(PhysicsObject* firstObject, PhysicsObject* secondO
 		//resolve collision if present
 		if (numberOfContacts > 0) {
 
-			ApplyOneWayContactForces(plane, box, plane->GetNormal(box->GetVelocity()), minPenetrationDepth);
-			ResolveOneWayCollision(plane, box, plane->GetNormal(box->GetVelocity()), contact / (float)numberOfContacts);
+			ApplyOneWayContactForces(plane, box, plane->GetNormal(box->GetPosition()), minPenetrationDepth);
+			ResolveOneWayCollision(plane, box, plane->GetNormal(box->GetPosition()), contact / (float)numberOfContacts);
 			return true;
 		}
 	}
+	return false;
+}
+
+bool PhysicsScene::PlaneToAABB(PhysicsObject* firstObject, PhysicsObject* secondObject) {
 	return false;
 }
 
@@ -465,7 +502,7 @@ bool PhysicsScene::BoxToPlane(PhysicsObject* firstObject, PhysicsObject* secondO
 		float contactVelocity = 0.f;
 		float minPenetrationDepth = 0.f;
 
-		glm::vec2 planeOrigin = plane->GetNormal(box->GetVelocity()) * plane->GetDistance();
+		glm::vec2 planeOrigin = plane->GetNormal(box->GetPosition()) * plane->GetDistance();
 
 		//loop through all points on box
 		for (float x = -box->GetExtents().x; x < box->GetWidth(); x += box->GetWidth()) {
@@ -474,13 +511,13 @@ bool PhysicsScene::BoxToPlane(PhysicsObject* firstObject, PhysicsObject* secondO
 				//get world position of current point
 				glm::vec2 worldPos = box->GetPosition() + x * box->GetLocalX() + y * box->GetLocalY();
 
-				float distFromPlane = glm::dot(worldPos - planeOrigin, plane->GetNormal(box->GetVelocity()));
+				float distFromPlane = glm::dot(worldPos - planeOrigin, plane->GetNormal(box->GetPosition()));
 
 				//calculate velocity of point based on box velocity and box angular velocity
 				glm::vec2 displacement = x * box->GetLocalX() + y * box->GetLocalY();
 				glm::vec2 pointVelocity = box->GetVelocity() + box->GetAngularVelocity() * glm::vec2(-displacement.y, displacement.x);
 
-				float velocityOutOfPlane = glm::dot(pointVelocity, plane->GetNormal(box->GetVelocity()));
+				float velocityOutOfPlane = glm::dot(pointVelocity, plane->GetNormal(box->GetPosition()));
 
 				if (distFromPlane < 0 && velocityOutOfPlane <= 0) {
 					numberOfContacts++;
@@ -495,8 +532,8 @@ bool PhysicsScene::BoxToPlane(PhysicsObject* firstObject, PhysicsObject* secondO
 		}
 
 		if (numberOfContacts > 0) {
-			ApplyOneWayContactForces(plane, box, plane->GetNormal(box->GetVelocity()), minPenetrationDepth);
-			ResolveOneWayCollision(plane, box, plane->GetNormal(box->GetVelocity()), contact / (float)numberOfContacts);
+			ApplyOneWayContactForces(plane, box, plane->GetNormal(box->GetPosition()), minPenetrationDepth);
+			ResolveOneWayCollision(plane, box, plane->GetNormal(box->GetPosition()), contact / (float)numberOfContacts);
 			return true;
 		}
 	}
@@ -526,6 +563,115 @@ bool PhysicsScene::BoxToBox(PhysicsObject* firstObject, PhysicsObject* secondObj
 			return true;
 		}
 	}
+	return false;
+}
+
+bool PhysicsScene::BoxToAABB(PhysicsObject* firstObject, PhysicsObject* secondObject) {
+
+	Box* box = dynamic_cast<Box*>(firstObject);
+	AABB* aabb = dynamic_cast<AABB*>(secondObject);
+
+
+	if (aabb && box) {
+
+		float xExtents = aabb->GetMax().x - aabb->GetPos().x;
+		float yExtents = aabb->GetMax().y - aabb->GetPos().y;
+
+
+		Box alignedBox((aabb->GetPos()), { 0,0 }, { 0,0 }, 0, { xExtents, yExtents }, 1, 1, 0, 0, true, { 0, 0, 0, 0 });
+
+
+		glm::vec2 boxPos = alignedBox.GetPosition() - box->GetPosition();
+		glm::vec2 normal(0, 0);
+		glm::vec2 contact(0, 0);
+		int pen = 0;
+		int numberOfContacts = 0;
+
+		alignedBox.CheckBoxCorners(*box, contact, numberOfContacts, pen, normal);
+		box->CheckBoxCorners(alignedBox, contact, numberOfContacts, pen, normal);
+
+		if (pen > 0) {
+			ApplyOneWayContactForces(aabb, box, aabb->GetNormal(box->GetPosition()), pen);
+			ResolveOneWayCollision(aabb, box, aabb->GetNormal(box->GetPosition()), contact);
+			return true;
+		}
+
+	}
+
+	return false;
+}
+
+bool PhysicsScene::AABBToCircle(PhysicsObject* firstObject, PhysicsObject* secondObject) {
+	AABB* aabb = dynamic_cast<AABB*>(firstObject);
+	Circle* circle = dynamic_cast<Circle*>(secondObject);
+
+	if (aabb && circle) {
+
+		glm::vec2 direction = glm::normalize(circle->GetPosition() - aabb->GetPos());
+
+		glm::vec2 closestPoint = circle->GetPosition() - (direction * circle->GetRadius());
+
+
+		if (closestPoint.x > aabb->GetMin().x && closestPoint.y > aabb->GetMin().y && closestPoint.x < aabb->GetMax().x && closestPoint.y < aabb->GetMax().y) {
+
+			float pen;
+
+			if (fabsf(closestPoint.x - aabb->GetPos().x) < fabsf(closestPoint.y - aabb->GetPos().y)) {
+				pen = fabsf(closestPoint.x - aabb->GetPos().x);
+			}
+			else {
+				pen = fabsf(closestPoint.y - aabb->GetPos().y);
+			}
+
+
+			ApplyOneWayContactForces(aabb, circle, aabb->GetNormal(circle->GetPosition()), pen);
+			ResolveOneWayCollision(aabb, circle, aabb->GetNormal(circle->GetPosition()), closestPoint);
+			return true;
+		}
+	}
+	return false;
+}
+
+bool PhysicsScene::AABBToPlane(PhysicsObject* firstObject, PhysicsObject* secondObject) {
+	return false;
+}
+
+bool PhysicsScene::AABBToBox(PhysicsObject* firstObject, PhysicsObject* secondObject) {
+
+	AABB* aabb = dynamic_cast<AABB*>(firstObject);
+	Box* box = dynamic_cast<Box*>(secondObject);
+
+
+	if (aabb && box) {
+
+		float xExtents = aabb->GetMax().x - aabb->GetPos().x;
+		float yExtents = aabb->GetMax().y - aabb->GetPos().y;
+
+
+		Box alignedBox((aabb->GetPos()), { 0,0 }, { 0,0 }, 0, { xExtents, yExtents }, 1, 1, 0, 0, true, { 0, 0, 0, 0 });
+
+
+		glm::vec2 boxPos = box->GetPosition() - alignedBox.GetPosition();
+		glm::vec2 normal(0, 0);
+		glm::vec2 contact(0, 0);
+		int pen = 0;
+		int numberOfContacts = 0;
+
+		alignedBox.CheckBoxCorners(*box, contact, numberOfContacts, pen, normal);
+		box->CheckBoxCorners(alignedBox, contact, numberOfContacts, pen, normal);
+		
+		if (pen > 0) {
+			ApplyOneWayContactForces(aabb, box, aabb->GetNormal(box->GetPosition()), pen);
+			ResolveOneWayCollision(aabb, box, aabb->GetNormal(box->GetPosition()), contact);
+			return true;
+		}
+
+	}
+
+	return false;
+}
+
+bool PhysicsScene::AABBToAABB(PhysicsObject* firstObject, PhysicsObject* secondObject) {
 	return false;
 }
 

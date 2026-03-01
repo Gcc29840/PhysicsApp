@@ -6,6 +6,7 @@ public:
 	~Joint();
 
 	void SetCollisionEnabled(bool enabled);
+	void SetIsExternal(bool external);
 
 	virtual void FixedUpdate(float timeStep) override;
 

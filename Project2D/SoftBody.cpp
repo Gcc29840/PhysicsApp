@@ -8,7 +8,7 @@
 typedef bool(*fn)(PhysicsObject*, PhysicsObject*);
 
 static fn softBodyCollisionFunctionArray[] = {
-	PhysicsScene::CircleToCircle, PhysicsScene::CircleToPlane, PhysicsScene::CircleToBox,
+	PhysicsScene::CircleToCircle, PhysicsScene::CircleToPlane, PhysicsScene::CircleToBox, PhysicsScene::CircleToAABB
 };
 
 SoftBody::SoftBody(std::vector<std::string>& asciiMap, float jointDist, glm::vec2 topLeft, float staticFriction, float dynamicFriction, float collisionElasticity, float jointMass, float coefficient, float damping, glm::vec4 colour) : PhysicsObject(SOFTBODY, DYNAMIC) {

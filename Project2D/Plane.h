@@ -13,7 +13,7 @@ public:
 	virtual void Draw() override;
 	virtual void ResetPosition() override;
 
-	virtual glm::vec2 GetNormal(glm::vec2 otherVelocity) override { return m_normal; }
+	virtual glm::vec2 GetNormal(glm::vec2 otherPos) override { return m_normal; }
 	float GetDistance() { return m_distanceToOrigin; }
 	
 	virtual float GetNormalForce(float mass, float gravity) override;
