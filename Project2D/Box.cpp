@@ -50,6 +50,7 @@ bool Box::PointIntersects(glm::vec2 point) {
 	return (pointRelPos.x > p1.x && pointRelPos.y > p1.y) && (pointRelPos.x < p2.x && pointRelPos.y < p2.y);
 }
 
+//checks for collision with another box
 bool Box::CheckBoxCorners(const Box& otherBox, glm::vec2& contact, int& numberOfContacts, int& penetration, glm::vec2& edgeNormal) {
 	
 	float minX, maxX, minY, maxY;
@@ -61,6 +62,7 @@ bool Box::CheckBoxCorners(const Box& otherBox, glm::vec2& contact, int& numberOf
 	bool first = true;
 	glm::vec2 point;
 
+	//transform other box into local axes
 	for (float x = -otherBox.m_extents.x; x < boxWidth; x += boxWidth) {
 		for (float y = -otherBox.m_extents.y; y < boxHeight; y += boxHeight) {
 
@@ -89,6 +91,7 @@ bool Box::CheckBoxCorners(const Box& otherBox, glm::vec2& contact, int& numberOf
 		}
 	}
 
+	//if box entirely to the side on both axes, it's not intersecting
 	if (maxX <= -m_extents.x || minX >= m_extents.x || maxY <= -m_extents.y || minY >= m_extents.y) {
 		return false;
 	}
@@ -103,6 +106,8 @@ bool Box::CheckBoxCorners(const Box& otherBox, glm::vec2& contact, int& numberOf
 
 	float penetration0 = m_extents.x - minX;
 
+
+	// determine axis of least penetration
 	if (penetration0 > 0 && (penetration0 < penetration || penetration == 0)) {
 		edgeNormal = m_localX;
 		penetration = penetration0;

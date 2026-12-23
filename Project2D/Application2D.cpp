@@ -1,3 +1,14 @@
+
+/*
+ 
+	Georgia Connolly 2026
+	Custom physics engine with demo simulation.
+	Simulates 2d classical mechanics including rigid and soft body collisions.
+
+
+*/
+
+
 #define M_PI 3.14159265359
 #include "Application2D.h"
 #include "Texture.h"
@@ -176,7 +187,7 @@ void Application2D::update(float deltaTime) {
 
 		aie::Gizmos::add2DCircle(worldPos, 1, 24, { 0, 0, 1, 1 });
 	}
-
+	//navigate between scenes
 	if (input->wasKeyReleased(aie::INPUT_KEY_LEFT)) {
 
 		m_currentScene = m_currentScene - 1;
@@ -198,6 +209,7 @@ void Application2D::update(float deltaTime) {
 		m_physicsScene = m_scenes[m_currentScene];
 	}
 
+	//interact with simulation
 	if (input->wasKeyReleased(aie::INPUT_KEY_SPACE)) {
 		switch (m_currentScene)
 		{
@@ -259,6 +271,7 @@ void Application2D::draw() {
 	m_2dRenderer->end();
 }
 
+//converts screen pos to world pos
 glm::vec2 Application2D::ScreenToWorld(glm::vec2 screenPos) {
 
 	glm::vec2 worldPos = screenPos;
@@ -272,6 +285,7 @@ glm::vec2 Application2D::ScreenToWorld(glm::vec2 screenPos) {
 	return worldPos;
 }
 
+//this is a comparison between euler, semi implicit euler and runge-kutta
 void Application2D::SetUpDemo(glm::vec2 startPos, float incline, float speed, float gravity) {
 
 	float t = 0;

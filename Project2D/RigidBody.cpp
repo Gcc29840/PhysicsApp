@@ -43,6 +43,8 @@ void RigidBody::FixedUpdate(float timeStep) {
 			m_angularVelocity = 0;
 		}
 
+
+		//update position using runge-kutta integration
 		float ya = m_velocity.y;
 		float yb = m_velocity.y + (m_acceleration.y * (timeStep / 2));
 		float yc = m_velocity.y + (m_acceleration.y * (timeStep / 2));
@@ -58,6 +60,7 @@ void RigidBody::FixedUpdate(float timeStep) {
 
 		m_orientation += m_angularVelocity * timeStep;
 
+		//update velocity
 		m_velocity += m_acceleration * timeStep;
 
 		m_velocity -= m_velocity * m_linearDrag * timeStep;

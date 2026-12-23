@@ -41,17 +41,21 @@ glm::vec2 Spring::GetContact2() {
 	return position + (localX * m_contact2.x) + (localY * m_contact2.y);
 }
 
+//update spring physics
 void Spring::FixedUpdate(float timeStep) {
 	glm::vec2 point1 = GetContact1();
 	glm::vec2 point2 = GetContact2();
 
+	//calculate vector between points
 	float length = glm::distance(point1, point2);
 	glm::vec2 direction = glm::normalize(point2 - point1);
 
+	//determine relative velocity of points
 	glm::vec2 relativeVelocity = m_body2->GetVelocity() - m_body1->GetVelocity();
 
 	glm::vec2 impulse = direction * m_springCoefficient * (m_restLength - length) - m_damping * relativeVelocity;
 
+	//apply impulses to points
 	m_body1->ApplyImpulse(-impulse * timeStep, point1 - m_body1->GetPosition());
 	m_body2->ApplyImpulse(impulse * timeStep, point2 - m_body2->GetPosition());
 }

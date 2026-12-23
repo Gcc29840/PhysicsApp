@@ -90,6 +90,7 @@ void PhysicsScene::Update(float frameTime) {
 
 		for (int outer = 0; outer < m_actors.size() - 1; outer++) {
 			for (int inner = outer + 1; inner < m_actors.size(); inner++) {
+				//check for collision using function pointers
 				PhysicsObject* object1 = m_actors[outer];
 				PhysicsObject* object2 = m_actors[inner];
 				int shapeID1 = object1->GetShape();
@@ -290,7 +291,7 @@ bool PhysicsScene::CircleToBox(PhysicsObject* firstObject, PhysicsObject* second
 	Box* box = dynamic_cast<Box*>(secondObject);
 
 	if (box != nullptr && circle != nullptr) {
-
+		//get closest point on circle to box relative to box position
 		glm::vec2 circleRelPos = circle->GetPosition() - box->GetPosition();
 		circleRelPos = glm::vec2(glm::dot(circleRelPos, box->GetLocalX()), glm::dot(circleRelPos, box->GetLocalY()));
 
@@ -298,6 +299,7 @@ bool PhysicsScene::CircleToBox(PhysicsObject* firstObject, PhysicsObject* second
 
 		glm::vec2 extents = box->GetExtents();
 
+		//determine if closest point intersects with box
 		if (closestPoint.x < -extents.x) {
 			closestPoint.x = -extents.x;
 		}
@@ -320,6 +322,7 @@ bool PhysicsScene::CircleToBox(PhysicsObject* firstObject, PhysicsObject* second
 
 
 		if (penetrationDepth > 0) {
+			//resolve collision
 			glm::vec2 direction = glm::normalize(circleToBox);
 			glm::vec2 contact = closestPointWorldPos;
 
@@ -453,7 +456,7 @@ bool PhysicsScene::BoxToCircle(PhysicsObject* firstObject, PhysicsObject* second
 	Circle* circle = dynamic_cast<Circle*>(secondObject);
 
 	if (box != nullptr && circle != nullptr) {
-
+		//get closest point on circle to box relative to box position
 		glm::vec2 circleRelPos = circle->GetPosition() - box->GetPosition();
 		circleRelPos = glm::vec2(glm::dot(circleRelPos, box->GetLocalX()), glm::dot(circleRelPos, box->GetLocalY()));
 
@@ -461,6 +464,7 @@ bool PhysicsScene::BoxToCircle(PhysicsObject* firstObject, PhysicsObject* second
 
 		glm::vec2 extents = box->GetExtents();
 
+		//determine if closest point intersects with box
 		if (closestPoint.x < -extents.x) {
 			closestPoint.x = -extents.x;
 		}
@@ -481,6 +485,7 @@ bool PhysicsScene::BoxToCircle(PhysicsObject* firstObject, PhysicsObject* second
 		float penetrationDepth = std::sqrtf(glm::dot(circleToBox, circleToBox)) - circle->GetRadius();
 
 		if (penetrationDepth > 0) {
+			//resolve collision
 			glm::vec2 direction = glm::normalize(circleToBox);
 			glm::vec2 contact = closestPointWorldPos;
 
@@ -676,6 +681,7 @@ bool PhysicsScene::AABBToAABB(PhysicsObject* firstObject, PhysicsObject* secondO
 }
 
 void PhysicsScene::ApplyTwoWayContactForces(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal, float penetrationDepth) {
+	//collision resolution
 	if (!firstObject->GetIsTrigger() && !secondObject->GetIsTrigger()) {
 		if (!firstObject->GetIsKinematic() && !secondObject->GetIsKinematic()) {
 			float firstMass = firstObject->GetMass();
