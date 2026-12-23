@@ -1,0 +1,10 @@
+C:\Users\Georgia\PhysicsApp\dependencies\imgui\imgui.cpp;C:\Users\Georgia\PhysicsApp\temp\Bootstrap\x64\Debug\imgui.obj
+C:\Users\Georgia\PhysicsApp\dependencies\imgui\imgui_draw.cpp;C:\Users\Georgia\PhysicsApp\temp\Bootstrap\x64\Debug\imgui_draw.obj
+C:\Users\Georgia\PhysicsApp\bootstrap\Application.cpp;C:\Users\Georgia\PhysicsApp\temp\Bootstrap\x64\Debug\Application.obj
+C:\Users\Georgia\PhysicsApp\bootstrap\Font.cpp;C:\Users\Georgia\PhysicsApp\temp\Bootstrap\x64\Debug\Font.obj
+C:\Users\Georgia\PhysicsApp\bootstrap\Gizmos.cpp;C:\Users\Georgia\PhysicsApp\temp\Bootstrap\x64\Debug\Gizmos.obj
+C:\Users\Georgia\PhysicsApp\bootstrap\gl_core_4_4.c;C:\Users\Georgia\PhysicsApp\temp\Bootstrap\x64\Debug\gl_core_4_4.obj
+C:\Users\Georgia\PhysicsApp\bootstrap\imgui_glfw3.cpp;C:\Users\Georgia\PhysicsApp\temp\Bootstrap\x64\Debug\imgui_glfw3.obj
+C:\Users\Georgia\PhysicsApp\bootstrap\Input.cpp;C:\Users\Georgia\PhysicsApp\temp\Bootstrap\x64\Debug\Input.obj
+C:\Users\Georgia\PhysicsApp\bootstrap\Renderer2D.cpp;C:\Users\Georgia\PhysicsApp\temp\Bootstrap\x64\Debug\Renderer2D.obj
+C:\Users\Georgia\PhysicsApp\bootstrap\Texture.cpp;C:\Users\Georgia\PhysicsApp\temp\Bootstrap\x64\Debug\Texture.obj

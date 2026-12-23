@@ -234,22 +234,22 @@ void SoftBody::Draw() {
 
 			if (j00 != nullptr && j01 != nullptr && j10 != nullptr && j11 != nullptr) {
 
-				glm::vec2 localY = (j00->GetPosition() - j10->GetPosition()) + (j01->GetPosition() - j11->GetPosition());
+				/*glm::vec2 localY = (j00->GetPosition() - j10->GetPosition()) + (j01->GetPosition() - j11->GetPosition());
 				localY = glm::normalize(localY);
 
 				glm::vec2 localX = (j01->GetPosition() - j00->GetPosition()) + (j11->GetPosition() - j10->GetPosition());
 				localX = glm::normalize(localX);
 
-				float radius = j00->GetRadius();
+				float radius = j00->GetRadius();*/
 
 
-				glm::vec2 p1 = j00->GetPosition() - (localX * radius) + (localY * radius);
-
-				glm::vec2 p2 = j01->GetPosition() + (localX * radius) + (localY * radius);
-
-				glm::vec2 p3 = j10->GetPosition() - (localX * radius) - (localY * radius);
-
-				glm::vec2 p4 = j11->GetPosition() + (localX * radius) - (localY * radius);
+				glm::vec2 p1 = j00->GetPosition();
+												 ;
+				glm::vec2 p2 = j01->GetPosition();
+												 ;
+				glm::vec2 p3 = j10->GetPosition();
+												 ;
+				glm::vec2 p4 = j11->GetPosition();
 
 				aie::Gizmos::add2DTri(p2, p1, p3, m_colour);
 				aie::Gizmos::add2DTri(p3, p4, p2, m_colour);
@@ -341,3 +341,23 @@ void SoftBody::CheckForCollisions(PhysicsObject* otherObject) {
 		}
 	}
 }
+
+void SoftBody::SetPosition(glm::vec2 topLeft) {
+
+	glm::vec2 jointPos = topLeft;
+
+	for (int i = 0; i < m_columnLength; i++) {
+		for (int j = 0; j < m_rowLength; j++) {
+
+			if (m_joints[i * m_rowLength + j]) {
+				m_joints[i * m_rowLength + j]->SetPosition(jointPos);
+			}
+			//move one joint down row
+			jointPos.x += m_springRestLength;
+		}
+		//move to beginning of next row
+		jointPos.x = topLeft.x;
+		jointPos.y -= m_springRestLength;
+	}
+}
+	

@@ -34,6 +34,7 @@ public:
 	float GetElasticity() { return m_elasticity; }
 	float GetStaticFriction() { return m_staticFriction; }
 	float GetDynamicFriction() { return m_dynamicFriction; }
+	bool GetIsKinematic() { return m_isKinematic; }
 
 	float GetEffectiveMass(float radius) const;
 

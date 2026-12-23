@@ -369,7 +369,7 @@ bool PhysicsScene::PlaneToCircle(PhysicsObject* firstObject, PhysicsObject* seco
 	if (circle != nullptr && plane != nullptr) {
 		glm::vec2 normal = plane->GetNormal(circle->GetPosition());
 
-		float circleToPlane = glm::dot(circle->GetPosition(), normal - plane->GetDistance());
+		float circleToPlane = glm::dot(circle->GetPosition(), normal) - plane->GetDistance();
 
 		float intersection = circle->GetRadius() - circleToPlane;
 		float velocityOutOfPlane = glm::dot(circle->GetVelocity(), normal);
@@ -677,15 +677,23 @@ bool PhysicsScene::AABBToAABB(PhysicsObject* firstObject, PhysicsObject* secondO
 
 void PhysicsScene::ApplyTwoWayContactForces(RigidBody* firstObject, RigidBody* secondObject, glm::vec2 collisionNormal, float penetrationDepth) {
 	if (!firstObject->GetIsTrigger() && !secondObject->GetIsTrigger()) {
+		if (!firstObject->GetIsKinematic() && !secondObject->GetIsKinematic()) {
+			float firstMass = firstObject->GetMass();
+			float secondMass = secondObject->GetMass();
 
-		float firstMass = firstObject->GetMass();
-		float secondMass = secondObject->GetMass();
+			glm::vec2 firstMovementVector = (secondMass / (firstMass + secondMass)) * collisionNormal *		penetrationDepth;
+			glm::vec2 secondMovementVector = (firstMass / (firstMass + secondMass)) * collisionNormal *		penetrationDepth;
 
-		glm::vec2 firstMovementVector = (secondMass / (firstMass + secondMass)) * collisionNormal * penetrationDepth;
-		glm::vec2 secondMovementVector = (firstMass / (firstMass + secondMass)) * collisionNormal *	penetrationDepth;
+			firstObject->SetPosition(firstObject->GetPosition() + firstMovementVector);
+			secondObject->SetPosition(secondObject->GetPosition() - secondMovementVector);
+		}
+		else if (firstObject->GetIsKinematic()) {
+			ApplyOneWayContactForces(firstObject, secondObject, collisionNormal, penetrationDepth);
+		}
+		else if (secondObject->GetIsKinematic()) {
+			ApplyOneWayContactForces(secondObject, firstObject, collisionNormal, penetrationDepth);
+		}
 
-		firstObject->SetPosition(firstObject->GetPosition() + firstMovementVector);
-		secondObject->SetPosition(secondObject->GetPosition() - secondMovementVector);
 	}
 
 }

@@ -139,6 +139,10 @@ bool Rope::SetJointPos(int jointIndex, glm::vec2 pos, bool lockInPlace) {
 			joint->SetKinematic(true);
 			joint->SetCollisionEnabled(false);
 		}
+		else {
+			joint->SetKinematic(false);
+			joint->SetCollisionEnabled(true);
+		}
 
 		return true;
 	}

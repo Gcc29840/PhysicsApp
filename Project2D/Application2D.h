@@ -3,6 +3,10 @@
 #include "Application.h"
 #include "Renderer2D.h"
 #include "PhysicsScene.h"
+#include "Rope.h"
+#include "Box.h"
+#include "Circle.h"
+#include "SoftBody.h"
 
 class Circle;
 
@@ -35,4 +39,18 @@ protected:
 
 	const float extents = 100;
 	const float aspectRatio = 16.f / 9.f;
+
+	std::vector<PhysicsScene*> m_scenes;
+
+	int m_currentScene;
+
+
+	Rope* m_rope;
+	Circle* m_springCircle;
+	Box* m_softBodyBox;
+	SoftBody* m_jellyI;
+	Circle* m_rollingCircle;
+
+	bool m_boxEngaged;
+	bool m_ropeAttached;
 };

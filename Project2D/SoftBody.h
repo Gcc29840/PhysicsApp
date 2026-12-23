@@ -24,6 +24,8 @@ public:
 
 	Joint* GetJoint(int index) { return m_joints[index]; }
 
+	void SetPosition(glm::vec2 topLeft);
+
 protected:
 	Joint** m_joints;
 	Spring** m_springs;

@@ -77,9 +77,10 @@ void RigidBody::FixedUpdate(float timeStep) {
 }
 
 void RigidBody::ApplyImpulse(glm::vec2 impulse, glm::vec2 radialVector) {
-
-	m_velocity += (impulse / m_mass);
-	m_angularVelocity += (impulse.y * radialVector.x - impulse.x * radialVector.y) / GetMomentOfInertia();
+	if (!m_isKinematic) {
+		m_velocity += (impulse / m_mass);
+		m_angularVelocity += (impulse.y * radialVector.x - impulse.x * radialVector.y) /	GetMomentOfInertia();
+	}
 }
 
 void RigidBody::ApplyImpulseToActor(RigidBody* otherActor, glm::vec2 impulse, glm::vec2 worldPos, glm::vec2 perp) {
@@ -119,7 +120,9 @@ void RigidBody::SetAirResistance(float airResistance, float minLinearThreshold, 
 }
 
 void RigidBody::Accelerate(glm::vec2 acceleration) {
-	m_acceleration += acceleration;
+	if (!m_isKinematic) {
+		m_acceleration += acceleration;
+	}
 }
 
 void RigidBody::Drag(float drag) {

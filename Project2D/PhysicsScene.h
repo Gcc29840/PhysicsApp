@@ -63,7 +63,7 @@ protected:
 
 	float m_airResistance;
 
-	const float minLinearThreshold = 0.02f;
+	const float minLinearThreshold = 0.01f;
 	const float minAngularThreshold = 0.01;
 };
 

@@ -35,50 +35,73 @@ bool Application2D::startup() {
 		m_font = new aie::Font("./font/consolas.ttf", 32);
 	}
 
-	if (m_physicsScene == nullptr) {
-		m_physicsScene = new PhysicsScene();
+
+
+
+	for (int i = 0; i < 4; i++) {
+		m_scenes.push_back(new PhysicsScene());
+
+		Plane* ground = new Plane(glm::vec2(0, 1), -50);
+		Plane* roof = new Plane(glm::vec2(0, -1), -50);
+		Plane* leftWall = new Plane(glm::vec2(1, 0), -50);
+		Plane* rightWall = new Plane(glm::vec2(-1, 0), -50);
+
+		m_scenes.back()->SetTimeStep(0.001f);
+		m_scenes.back()->SetGravity(glm::vec2(0, -98.0));
+		m_scenes.back()->SetAirResistance(0.3f);
+
+		m_scenes.back()->AddActor(ground);
+		m_scenes.back()->AddActor(roof);
+		m_scenes.back()->AddActor(leftWall);
+		m_scenes.back()->AddActor(rightWall);
 	}
+
 	
-	m_physicsScene->SetTimeStep(0.001f);
-	m_physicsScene->SetGravity(glm::vec2(0, -98.0));
-	m_physicsScene->SetAirResistance(0.3f);
+	m_currentScene = 0;
+	m_physicsScene = m_scenes[m_currentScene];
+
+	//first scene----------------------------------------------------------------------------
 	
-	Plane* ground = new Plane(glm::vec2(0, 1), -50);
-	m_physicsScene->AddActor(ground);
+	m_rope = new Rope(8, glm::vec2(-50, 0), 2, glm::vec2(0, 1), 0.3, 0.3, 0.5, 1, 100, 1, { 1, 0, 0, 1 });
+	m_rope->SetJointPos(0, { -50, 0 }, true);
+	m_rope->SetJointPos(7, { 50, 0 }, true);
+
+	m_scenes[0]->AddActor(m_rope);
+
+	//second scene-------------------------------------------------------------------------------
+
+	m_springCircle = new Circle(glm::vec2(0, -10), {0, 0}, {0, 0}, 3, 0.5, 0.3, 0.3, false, 2, {0, 1, 0, 1});
+	m_scenes[1]->AddActor(m_springCircle);
+
+	Circle* staticCircle = new Circle(glm::vec2(0, 10), {0, 0}, {0, 0}, 3, 0.5, 0.3, 0.3, true, 2, {0, 0, 1, 1});
+	m_scenes[1]->AddActor(staticCircle);
+
+	Spring* spring = new Spring(staticCircle, m_springCircle, 100, 20, 1, { 1, 1, 1, 1 });
+
+	m_scenes[1]->AddActor(spring);
 
 
-	Plane* roof = new Plane(glm::vec2(0, -1), -50);
-	m_physicsScene->AddActor(roof);
+	//third scene--------------------------------------------------------------------------------
 
+	m_softBodyBox = new Box({ 0, 0 }, { 0, 0 }, { 0, 0 }, 0, glm::vec2(15, 2), 1, 0.5, 0.3, 0.3, true, { 0, 1, 1, 1 });
 
-	Plane* leftWall = new Plane(glm::vec2(1, 0), -50);
-	m_physicsScene->AddActor(leftWall);
-
-
-	Plane* rightWall = new Plane(glm::vec2(-1, 0), -50);
-	m_physicsScene->AddActor(rightWall);
-
-
-	//Rope* rope = new Rope(5, glm::vec2(0, 0), 2, glm::vec2(1, 0), 0.6, 0.3, 0.5f, 3.0f, 1000, 0, glm::vec4(0, 1, 1, 1));
-	//m_physicsScene->AddActor(rope);
-
-	//rope->SetJointPos(0, { 0,0 }, true);
+	m_scenes[2]->AddActor(m_softBodyBox);
 
 	std::vector<std::string> asciiMapI = {
-		"111111111",
-		"111111111",
-		"111111111",
-		"000111000",
-		"000111000",
-		"000111000",
-		"111111111",
-		"111111111",
-		"111111111"
+	"111111111",
+	"111111111",
+	"111111111",
+	"000111000",
+	"000111000",
+	"000111000",
+	"111111111",
+	"111111111",
+	"111111111"
 	};
 
-	SoftBody* jellyI = new SoftBody(asciiMapI, 2, { 0,0 }, 0.6, 0.3, 0.5f, 3.0f, 10000, 5, glm::vec4(0, 1, 1, 1));
+	m_jellyI = new SoftBody(asciiMapI, 2, { -10, 30 }, 0.6, 0.6, 0.5f, 3.0f, 10000, 5, glm::vec4(0, 1, 1, 1));
 
-	m_physicsScene->AddActor(jellyI);
+	m_scenes[2]->AddActor(m_jellyI);
 
 
 	std::vector<std::string> asciiMapT = {
@@ -93,21 +116,20 @@ bool Application2D::startup() {
 		"000111000"
 	};
 
-	SoftBody* jellyT = new SoftBody(asciiMapT, 2, { 0, -20 }, 0.6, 0.3, 0.5f, 3.0f, 10000, 5, glm::vec4(1, 0, 1, 1));
+	SoftBody* jellyT = new SoftBody(asciiMapT, 2, { 0, -20 }, 0.6, 0.6, 0.5f, 3.0f, 10000, 5, glm::vec4(1, 0, 1, 1));
 
-	m_physicsScene->AddActor(jellyT);
+	m_scenes[2]->AddActor(jellyT);
 
+	m_boxEngaged = true;
 
-	//Box* box1 = new Box(glm::vec2(20, -20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(2, 3), 3.0f, glm::vec4(1, /0, /1, 1));
-	//
-	//m_physicsScene->AddActor(box1);
+	//fourth scene------------------------------------------------------------------------------
 
-	/*Box* box2 = new Box(glm::vec2(-40, 20), glm::vec2(-20, 0), glm::vec2(0, 0), -10.f, glm::vec2(4, 5), 3.0f, 0.4, 0.8, 0.5, false, glm::vec4(1, 0, 1, 1));
+	m_rollingCircle = new Circle({ -10, -20 }, { 0, 0 }, { 0, 0 }, 3, 0.5, 0.3, 0.4, false, 2, { 0, 1, 1, 1 });
 
-	m_physicsScene->AddActor(box2);*/
+	Circle* otherCircle = new Circle({ 10, -20 }, { 0, 0 }, { 0, 0 }, 3, 0.5, 0.3, 0.4, false, 2, { 0.5, 0, 1, 1 });
 
-	/*SetUpDemo(glm::vec2(-20, 0), 20, 20, -9.8);*/
-
+	m_scenes[3]->AddActor(m_rollingCircle);
+	m_scenes[3]->AddActor(otherCircle);
 
 	return true;
 }
@@ -122,8 +144,11 @@ void Application2D::shutdown() {
 		delete m_2dRenderer;
 	}
 
-	if (m_physicsScene) {
-		delete m_physicsScene;
+	for (int i = 0; i < m_scenes.size(); i++) {
+		if (m_scenes[i]) {
+			delete m_scenes[i];
+			m_scenes[i] = nullptr;
+		}
 	}
 }
 
@@ -151,6 +176,62 @@ void Application2D::update(float deltaTime) {
 
 		aie::Gizmos::add2DCircle(worldPos, 1, 24, { 0, 0, 1, 1 });
 	}
+
+	if (input->wasKeyReleased(aie::INPUT_KEY_LEFT)) {
+
+		m_currentScene = m_currentScene - 1;
+
+		if (m_currentScene < 0) {
+			m_currentScene = m_scenes.size() - 1;
+		}
+
+		m_physicsScene = m_scenes[m_currentScene];
+	}
+	if (input->wasKeyReleased(aie::INPUT_KEY_RIGHT)) {
+
+		m_currentScene = m_currentScene + 1;
+
+		if (m_currentScene >= m_scenes.size()) {
+			m_currentScene = 0;
+		}
+
+		m_physicsScene = m_scenes[m_currentScene];
+	}
+
+	if (input->wasKeyReleased(aie::INPUT_KEY_SPACE)) {
+		switch (m_currentScene)
+		{
+		case 0:
+			if (m_ropeAttached) {
+				m_rope->SetJointPos(7, { 50, 0 }, false);
+				m_ropeAttached = false;
+			}
+			else {
+				m_rope->SetJointPos(7, { 50, 0 }, true);
+				m_ropeAttached = true;
+			}
+			break;
+		case 1:
+			m_springCircle->ApplyImpulse({ 0, 100 }, { 0, -1 * m_springCircle->GetRadius() });
+			break;
+		case 2:
+			if (m_boxEngaged) {
+				m_softBodyBox->SetPosition({ -35, 0 });
+				m_boxEngaged = false;
+			}
+			else {
+				m_jellyI->SetPosition({ -10, 30 });
+				m_softBodyBox->SetPosition({ 0, 0 });
+				m_boxEngaged = true;
+			}
+			break;
+		case 3:
+			m_rollingCircle->ApplyImpulse({ 100, 0 }, {-1 * m_rollingCircle->GetRadius(), 0});
+			break;
+		default:
+			break;
+		}
+	}
 	
 }
 
@@ -166,7 +247,13 @@ void Application2D::draw() {
 
 	aie::Gizmos::draw2D(glm::ortho<float>(-100, 100, -100 / m_aspectRatio, 100 / m_aspectRatio, -1.0f, 1.0f));
 
-	m_2dRenderer->drawText(m_font, "Press ESC to quit", 0, 0);
+	m_2dRenderer->drawText(m_font, "Use Arrow Keys", 0, 400);
+	m_2dRenderer->drawText(m_font, "to change scene", 0, 360);
+	m_2dRenderer->drawText(m_font, "Press SPACE to", 0, 600);
+	m_2dRenderer->drawText(m_font, "interact", 0, 560);
+	m_2dRenderer->drawText(m_font, "Press ESC to quit", 0, 200);
+
+
 
 	// done drawing sprites
 	m_2dRenderer->end();
